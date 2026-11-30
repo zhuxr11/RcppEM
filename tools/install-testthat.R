@@ -1,0 +1,5 @@
+cat('Checking testthat in project library\n')
+print(.libPaths())
+renv::install('testthat')
+usethis::use_package('testthat', type = 'Suggests', min_version = '3.0.0')
+cat('Installed testthat ', as.character(packageVersion('testthat')), '\n')

@@ -1,0 +1,11 @@
+RcppEM is distributed under GPL version 2 or any later version.
+inst/include/RcppEM/r_zeroin.h contains R's zeroin.c:
+Copyright (C) 1999-2016 The R Core Team, GPL version 2 or later.
+The outer uniroot wrapper is a native C++ adaptation of stats::uniroot
+and its scalar evaluator in R 4.6.0, with the same license.
+Original sources: https://github.com/wch/r-source/tree/trunk/src/library/stats
+Numerical algorithm: Brent; original Netlib zeroin, extended in R by
+Peter Dalgaard and the R Core Team.
+Only namespace/header/inline integration and removal of the obsolete register
+specifier change the copied zeroin source. No cbbinom code or dependency remains.
+See COPYING for the complete GNU General Public License version 2.

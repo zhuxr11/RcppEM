@@ -1,0 +1,6 @@
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+renv::install(".", rebuild = TRUE, prompt = FALSE, verbose = TRUE)
+header <- system.file("include", "RcppEM", "distributions.h", package = "RcppEM")
+stopifnot(any(grepl("R::dbinom", readLines(header), fixed = TRUE)))
+stopifnot(any(grepl("wide_binomial_log_mass", readLines(header), fixed = TRUE)))
+cat("Installed current RcppEM headers verified.\n")

@@ -1,0 +1,5 @@
+cat("Libraries:\n", paste(.libPaths(), collapse = "\n"), "\n")
+pkgs <- c("renv", "Rcpp", "RcppArmadillo", "roxygen2", "usethis", "testthat", "pkgbuild")
+print(vapply(pkgs, requireNamespace, logical(1), quietly = TRUE))
+cat("R:", R.version.string, "\n")
+if (requireNamespace("pkgbuild", quietly = TRUE)) print(pkgbuild::has_build_tools(debug = TRUE))

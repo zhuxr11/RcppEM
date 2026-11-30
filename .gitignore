@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+.build/
+src/*.o
+src/*.dll
+RcppEM.Rcheck/
+RcppEM_*.tar.gz

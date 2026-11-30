@@ -1,0 +1,12 @@
+^renv$
+^renv\.lock$
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+
+^\.build$
+^tools$
+^tag_based_bernoulli_mixture_model_for_methylation_haplotype_data\.html$
+^RcppEM_.*\.tar\.gz$
+^RcppEM\.Rcheck$
+^README\.Rmd$
