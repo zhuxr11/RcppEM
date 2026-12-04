@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-04 22:47:52.452259<br /> **Compiled**: 2026-12-04
-22:48:17.844701
+**Modified**: 2026-12-04 23:13:52.806858<br /> **Compiled**: 2026-12-04
+23:14:29.529719
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -26,12 +26,16 @@ RcppArmadillo.
 
 It provides:
 
-- Multivariate binomial components with conditional independence among
-  features. Bernoulli is the special case with one trial per feature.
-- MvGaussian components with full covariance and MviGaussian components
-  with diagonal covariance.
-- Independent-feature count, positive, bounded, location-scale, simplex
-  and category-count families.
+- Independent-feature Bernoulli, binomial, Poisson, geometric,
+  negative-binomial and beta-binomial count components; multinomial and
+  Dirichlet-multinomial category-count components.
+- Gaussian components with full or diagonal covariance, plus
+  independent-feature lognormal, uniform, beta, gamma, exponential,
+  chi-squared, Weibull, Student t, Cauchy, logistic and Dirichlet
+  components.
+- Additional independent-feature Laplace, half-normal, half-t,
+  half-Cauchy, Rayleigh, Wald, Pareto, power, Gumbel, Kumaraswamy,
+  inverse-gamma, inverse-chi-squared, Frechet and beta-prime components.
 - Reusable R component objects with per-component hyperparameters.
 - A single-model function, fit_em(), and a C++ loop over independent
   models, fit_em_vec().
@@ -74,6 +78,7 @@ these messages.
 
 | Class | R constructor | Estimated parameters | Update |
 |----|----|----|----|
+| MviBernoulli | mvi_bernoulli() | probability | Closed form; no N required |
 | MviBinomial | mvi_binomial() | probability | Closed form; explicit N required |
 | MvGaussian / MviGaussian | mv_gaussian() / mvi_gaussian() | mean, full / diagonal covariance | Closed form with eigenvalue constraint |
 | MviPoisson | mvi_poisson() | lambda | Closed form |
@@ -92,20 +97,33 @@ these messages.
 | MviMultinomial | mvi_multinomial() | probability | Closed form; optional Dirichlet prior; cube data |
 | MviBetaBinomial | mvi_beta_binomial() | shape1, shape2 | Sequential Newton steps; explicit N required |
 | MviDirichletMultinomial | mvi_dirichlet_multinomial() | concentration | Sequential coordinate steps; cube data |
+| MviLaplace | mvi_laplace() | location, scale | Weighted median and closed scale |
+| MviHalfNormal | mvi_half_normal() | scale | Closed form; zero location |
+| MviHalfT / MviHalfCauchy | mvi_half_t() / mvi_half_cauchy() | scale | Augmented EM; fixed df and zero location |
+| MviRayleigh | mvi_rayleigh() | scale | Closed form |
+| MviWald | mvi_wald() | mean, shape | Closed form with bounds |
+| MviPareto / MviPower | mvi_pareto() / mvi_power() | shape, scale | Weighted-support endpoint and closed shape |
+| MviGumbel | mvi_gumbel() | location, scale | Closed location; one scale step |
+| MviKumaraswamy | mvi_kumaraswamy() | shape1, shape2 | One shape1 step; closed shape2 |
+| MviInverseGamma | mvi_inverse_gamma() | shape, scale | Closed scale; one shape step |
+| MviInverseChiSquared | mvi_inverse_chisquared() | df | One Newton step; unscaled |
+| MviFrechet | mvi_frechet() | shape, scale | Closed scale; one shape step; zero location |
+| MviBetaPrime | mvi_beta_prime() | shape1, shape2 | One joint Newton step; unit scale |
 
-Parameter updates use direct formulas or one safeguarded Newton step per
-outer EM iteration. Sequential blocks use newly updated values; beta and
-Dirichlet concentrations are updated jointly. There is no inner
-parameter-convergence loop. A native C++ port of stats::uniroot, with
-R’s copied numerical solver, is available for extensions. It makes no R
-function callbacks and needs no cbbinom dependency. RcppEM is licensed
-under GPL (\>= 2); upstream notices and the license text are installed
-with the package. Scale floors and shape/concentration caps are fixed
-model constraints, and their values matter. See the RcppEM-distributions
-help topic and individual class help for PDFs, score derivations, update
-equations, constraints and the audit of unimplemented R math-library
-families. Mathematical notation is kept in R help so this README remains
-readable without equation rendering.
+Parameter updates use direct formulas, weighted-support extrema,
+augmented EM, or safeguarded Newton steps. Sequential blocks use newly
+updated values; beta and Dirichlet concentrations are updated jointly.
+There is no inner parameter-convergence loop. A native C++ port of
+stats::uniroot, with R’s copied numerical solver, is available for
+extensions. It makes no R function callbacks and needs no cbbinom
+dependency. RcppEM is licensed under GPL (\>= 2); upstream notices and
+the license text are installed with the package. Scale floors and
+shape/concentration caps are fixed model constraints, and their values
+matter. See the RcppEM-distributions help topic and individual class
+help for PDFs, score derivations, update equations, constraints and the
+audit of unimplemented R math-library families. Mathematical notation is
+kept in R help so this README remains readable without equation
+rendering.
 
 For example, shape or size can be estimated or fixed per feature:
 
