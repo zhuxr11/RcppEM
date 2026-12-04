@@ -15,8 +15,8 @@ stats](https://cranlogs.r-pkg.org/badges/grand-total/RcppEM)](https://CRAN.R-pro
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-11-30 12:08:45.267759<br /> **Compiled**: 2026-11-30
-12:25:41.540097
+**Modified**: 2026-12-04 15:44:39.741192<br /> **Compiled**: 2026-12-04
+15:51:21.635986
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -71,7 +71,7 @@ these messages.
 
 | Class | R constructor | Estimated parameters | Update |
 |----|----|----|----|
-| MviBinomial | mvi_binomial() | probabilities | Closed form; N=1 is Bernoulli |
+| MviBinomial | mvi_binomial() | probability | Closed form; explicit N required |
 | MvGaussian / MviGaussian | mv_gaussian() / mvi_gaussian() | mean, full / diagonal covariance | Closed form with eigenvalue constraint |
 | MviPoisson | mvi_poisson() | lambda | Closed form |
 | MviExponential | mvi_exponential() | scale | Closed form |
@@ -86,7 +86,9 @@ these messages.
 | MviStudentT / MviCauchy | mvi_student_t() / mvi_cauchy() | location, scale | Augmented EM; fixed df |
 | MviLogistic | mvi_logistic() | location, scale | Sequential Newton steps |
 | MviDirichlet | mvi_dirichlet() | concentration | One joint Newton step; cube data |
-| MviMultinomial | mvi_multinomial() | probability | Closed form; cube data |
+| MviMultinomial | mvi_multinomial() | probability | Closed form; optional Dirichlet prior; cube data |
+| MviBetaBinomial | mvi_beta_binomial() | shape1, shape2 | Sequential Newton steps; explicit N required |
+| MviDirichletMultinomial | mvi_dirichlet_multinomial() | concentration | Sequential coordinate steps; cube data |
 
 Parameter updates use direct formulas or one safeguarded Newton step per
 outer EM iteration. Sequential blocks use newly updated values; beta and
@@ -125,15 +127,46 @@ fixed_nb <- mvi_negative_binomial(size = 4) # fixed size shared across features
 beta_component <- methods::new(MviBeta, 1000) # direct module construction
 ```
 
+## Additional distributions from extraDistr
+
+The extraDistr C++ interface supplies vectorized density functions.
+RcppEM batches these calls by feature and implements the weighted
+parameter updates in C++. Runtime and build dependencies include
+extraDistr 1.10.0.5 or newer.
+
+| Families | Constructors | Updates |
+|----|----|----|
+| Bernoulli | mvi_bernoulli() | Weighted probability with optional beta prior |
+| Laplace | mvi_laplace() | Weighted median and absolute deviation |
+| Half-normal / Rayleigh | mvi_half_normal() / mvi_rayleigh() | Closed scale updates |
+| Half-t / half-Cauchy | mvi_half_t() / mvi_half_cauchy() | One augmented scale step; fixed df |
+| Wald (inverse Gaussian) | mvi_wald() | Closed mean and shape updates |
+| Pareto / power | mvi_pareto() / mvi_power() | Support endpoint and shape updates |
+| Gumbel | mvi_gumbel() | Profile scale Newton step and location update |
+| Kumaraswamy | mvi_kumaraswamy() | Sequential shape updates |
+| Inverse-gamma / inverse chi-squared | mvi_inverse_gamma() / mvi_inverse_chisquared() | Shape or df Newton step |
+| Frechet | mvi_frechet() | Shape Newton step and scale update; location=0 |
+| Beta prime | mvi_beta_prime() | Joint shape Newton step; scale=1 |
+
+These components support sample weights, mixed continuous families,
+fit_em_vec(), and fixed() for whole parameter blocks. Half-family
+locations are zero; inverse chi-squared uses the unscaled inverse law.
+See help(“RcppEM-extraDistr”) for definitions, restrictions and
+derivations.
+
+The repository’s [implementation checklist](EXTRADISTR-CHECKLIST.md)
+records the audit, test status and remaining candidates.
+
 ## Simplex and category-count arrays
 
-Dirichlet and multinomial data have three dimensions: **observation ×
-coordinate/category × feature**. The corresponding C++ input types are
-`arma::Cube<double>` and, for counts, `arma::Cube<std::int64_t>`.
-Parameters are coordinate/category-by-feature matrices. A
-two-dimensional matrix or array is treated as observations by
-coordinates/categories for one feature: a singleton third dimension is
-added. Existing three-dimensional arrays keep their feature dimension.
+Dirichlet, multinomial and Dirichlet-multinomial data have three
+dimensions: **observation × coordinate/category × feature**. The
+corresponding C++ input types are `arma::Cube<double>` and, for counts,
+`arma::Cube<std::int64_t>`. Parameters are
+coordinate/category-by-feature matrices. A two-dimensional matrix or
+array is treated as observations by coordinates/categories for one
+feature: a singleton third dimension is added. Existing
+three-dimensional arrays keep their feature dimension.
 
 ``` r
 simplex <- array(c(0.2, 0.3, 0.7, 0.7, 0.6, 0.2, 0.1, 0.1, 0.1),
@@ -194,13 +227,23 @@ independent-feature PDF is insufficient.
 
 Rows are observations; columns are features. N can be a scalar shared by
 all cells, a vector with one count per feature shared across
-observations, or a matrix of the same size as X. Omit N for Bernoulli
-data.
+observations, or a matrix of the same size as X. Binomial components
+require N explicitly. For binary data, use mvi_bernoulli() without N:
+
+``` r
+binary_fit <- fit_em(c(0, 1, 1, 0), mvi_bernoulli(prob_penalty = 0.5))
+#> Converting data vector to a 4 x 1 matrix (observations x features).
+binary_fit$parameters
+#> [[1]]
+#> [[1]]$probability
+#>      [,1]
+#> [1,]  0.5
+```
 
 ``` r
 X <- matrix(c(0, 1, 2, 8, 9, 10), ncol = 1)
 N <- matrix(10L, nrow(X), ncol(X))
-dist <- mvi_binomial(penalty = 0.5)
+dist <- mvi_binomial(prob_penalty = 0.5)
 
 fit <- fit_em(X, dist, K = 2, N = N,
               weights = c(1, 1, 2, 1, 1, 2))
@@ -228,15 +271,15 @@ fit$responsibilities
 binomial_fit <- fit
 ```
 
-The binomial penalty is a symmetric beta prior coefficient. Zero
-requests maximum likelihood. A value of 0.5 corresponds to a Beta(1.5,
-1.5) prior.
+Both Bernoulli and binomial use `prob_penalty` for a symmetric beta
+prior coefficient. Zero requests maximum likelihood. A value of 0.5
+corresponds to a Beta(1.5, 1.5) prior.
 
 Concrete classes can also be constructed directly through Rcpp Modules:
 
 ``` r
 dist <- methods::new(MviBinomial, 0.5)
-dist$penalty
+dist$prob_penalty
 #> [1] 0.5
 ```
 
@@ -307,7 +350,7 @@ continuous <- c(-3, -2, 2, 3)
 fits <- fit_em_vec(
   data = list(binary = binary, continuous = continuous),
   distributions = list(
-    mvi_binomial(0.5),
+    mvi_bernoulli(0.5),
     list(mv_gaussian(0.01), mv_gaussian(0.1))
   ),
   K = c(2, 2),
@@ -318,8 +361,8 @@ fits <- fit_em_vec(
 #> Converting data vector to a 4 x 1 matrix (observations x features).
 lapply(fits, function(model) setNames(drop(model$alpha), model$component_names))
 #> $binary
-#> MviBinomial MviBinomial 
-#>         0.5         0.5 
+#> MviBernoulli MviBernoulli 
+#>          0.5          0.5 
 #> 
 #> $continuous
 #> MvGaussian MvGaussian 
@@ -379,7 +422,7 @@ initial <- list(
     list(probability = matrix(0.8, 1, 1))
   )
 )
-fit <- fit_em(binary, mvi_binomial(), K = 2, initial = initial)
+fit <- fit_em(binary, mvi_bernoulli(), K = 2, initial = initial)
 #> Converting data vector to a 4 x 1 matrix (observations x features).
 fit$converged
 #> [1] TRUE
@@ -419,11 +462,12 @@ through the RcppArmadillo dependency annotation.
 
 The typed core supports `arma::Mat<T>` and `arma::Cube<T>`. Observations
 occupy the first axis and features the last; the middle cube axis holds
-coordinates within a feature. Dirichlet and multinomial components use
-cubes; the other built-in families use matrices. Signed 64-bit count
-matrices and cubes are supported from C++. The R wrappers accept
-integer/numeric matrices and three-dimensional arrays, converting them
-to matching double Armadillo types.
+coordinates within a feature. Dirichlet, multinomial and
+Dirichlet-multinomial components use cubes; the other built-in families
+use matrices. Signed 64-bit count matrices and cubes are supported from
+C++. The R wrappers accept integer/numeric matrices and
+three-dimensional arrays, converting them to matching double Armadillo
+types.
 
 Component objects carry configuration. The EM engine stores each
 component’s fitted parameters separately. The abstract Component base
@@ -448,7 +492,7 @@ file and compiled with `Rcpp::sourceCpp()`. All matrix types are
 explicitly qualified.
 
 ``` cpp
-// [[Rcpp::depends(RcppEM, RcppArmadillo)]]
+// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]
 // [[Rcpp::plugins(cpp17)]]
 #include <RcppEM.h>
 
@@ -513,6 +557,111 @@ integer storage, cube-valued observations, and calls to both generated
 C++ interfaces. New R-exposed components can provide an owning pointer()
 method through component_handle(); no built-in family registry needs
 modification.
+
+## Conjugate-prior penalties
+
+Bernoulli, binomial, geometric and negative binomial accept
+`prob_penalty` for a symmetric Beta prior on success probability.
+Multinomial uses the same option for a symmetric Dirichlet prior on
+category probabilities. A strength of 0.5 means prior
+shape/concentration 1.5. Zero disables the prior.
+
+Gamma penalties use one nonnegative strength `r`: the prior has shape
+`1 + r`, rate `r`, and mode 1 in the named parameter. For Poisson, the
+update is `lambda = (weighted count sum + r) / (total weight + r)`. Thus
+all-zero counts still give a positive rate when `0 < r`. The prior mode
+has units, so consider the data’s scale when choosing a strength.
+
+| Argument | Families | Penalized parameter |
+|----|----|----|
+| `rate_penalty` | Poisson | `lambda` |
+| `rate_penalty` | Exponential, Gamma, Laplace | Inverse scale |
+| `prec_penalty` | MviGaussian, lognormal | Inverse feature variance / log variance |
+| `prec_penalty` | Half-normal, Rayleigh | Inverse squared scale |
+| `shape_penalty` | Wald, Pareto, Power | Shape |
+| `scale_penalty` | Inverse-gamma | Scale |
+| `shape2_penalty` | Kumaraswamy | Second shape |
+
+Conjugacy can be conditional on another parameter. Gamma and
+inverse-gamma shape estimation still takes one safeguarded Newton step
+per EM iteration, followed by the exact conditional update using the
+accepted new shape.
+
+Beta, Dirichlet, beta-binomial and Dirichlet-multinomial concentrations
+have no built-in penalties; negative-binomial size has none either. A
+compound model’s latent Beta/Dirichlet distribution is part of its
+sampling model, not a prior on its own concentration parameters.
+Existing concentration bounds still apply. Full Gaussian covariance
+would need a Wishart prior, which is not included. Shape-dependent rate
+transformations for Weibull/Frechet and priors requiring additional
+latent-variable augmentation are also outside this implementation.
+
+``` r
+regularized_poisson <- fit_em(
+  matrix(0, nrow = 3, ncol = 1), mvi_poisson(rate_penalty = 0.5)
+)
+regularized_poisson$parameters[[1]]$lambda # 0.5 / 3.5
+#>        [,1]
+#> [1,] 0.1429
+
+regularized_multinomial <- fit_em(
+  matrix(c(5, 3, 0, 0, 0, 0), nrow = 2),
+  mvi_multinomial(prob_penalty = 0.5)
+)
+#> Converting 2D data to a 2 x 3 x 1 array (observations x coordinates/categories x features).
+regularized_multinomial$parameters[[1]]$probability
+#>         [,1]
+#> [1,] 0.89474
+#> [2,] 0.05263
+#> [3,] 0.05263
+
+regularized_gamma <- fit_em(
+  matrix(c(0.5, 1, 2, 4), ncol = 1),
+  fixed(mvi_gamma(rate_penalty = 0.5), shape = 2)
+)
+regularized_gamma$parameters[[1]]
+#> $scale
+#>        [,1]
+#> [1,] 0.9412
+#> 
+#> $shape
+#>      [,1]
+#> [1,]    2
+
+beta_binomial_fit <- fit_em(
+  matrix(c(0, 1, 3, 8, 10), ncol = 1), mvi_beta_binomial(), N = 10
+)
+beta_binomial_fit$parameters[[1]]
+#> $shape1
+#>        [,1]
+#> [1,] 0.3732
+#> 
+#> $shape2
+#>        [,1]
+#> [1,] 0.4347
+```
+
+C++ constructors expose the same options, with each new strength last:
+
+``` cpp
+RcppEM::MviPoisson<std::int64_t> poisson(0.5);
+RcppEM::MviGamma<double> gamma(arma::Col<double>{}, 1e6, 1e-8, 0.5);
+RcppEM::MviGaussian<double> gaussian(1e-6, 0.5);
+RcppEM::MviMultinomial<std::int64_t> counts(0.5);
+RcppEM::MviBetaBinomial<std::int64_t> beta_counts(1e6);
+double strength = poisson.rate_penalty();
+```
+
+Penalties enter both the M-step and `objective`; `log_likelihood`
+reports the sampling likelihood. They are added once per
+component-feature, so scaling sample weights changes their relative
+strength. `fixed()` holds parameters unchanged and updates the others
+conditionally. Empty components take the constrained prior mode for free
+penalized parameters and retain unidentified parameters. The prior is
+defined on the named rate, precision, or shape; storing its inverse as
+scale does not introduce a Jacobian into this objective. See
+`?RcppEM-penalties` and the family help pages for equations and
+derivations.
 
 ## Fixing distribution parameters
 
@@ -579,7 +728,7 @@ semantics for non-trivial values such as `arma::Mat<double>` and
 `arma::Cube<double>`:
 
 ``` cpp
-// [[Rcpp::depends(RcppEM, RcppArmadillo)]]
+// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]
 // [[Rcpp::plugins(cpp17)]]
 #include <RcppEM.h>
 
@@ -647,7 +796,7 @@ Save this C++ code as `mixing_prior_hooks.cpp` and compile it with
 the Rmd C++ engine compiles it directly.
 
 ``` cpp
-// [[Rcpp::depends(RcppEM, RcppArmadillo)]]
+// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]
 // [[Rcpp::plugins(cpp17)]]
 #include <RcppEM.h>
 
@@ -725,8 +874,8 @@ Typed C++ callers pass a hook object as the sixth argument to
 For `RcppEM::fit_em_vec()`, set each `RcppEM::FitInput<Array>::hooks` to
 a shared pointer to the desired hook object. The hook’s `Array` type
 must match the data: use `arma::Mat<std::int64_t>` for typed integer
-matrices or `arma::Cube<double>` for the R Dirichlet/multinomial
-interface.
+matrices or `arma::Cube<double>` for the R
+Dirichlet/multinomial/Dirichlet-multinomial interface.
 
 The M-step receives changes made by `before_m_step` as its new starting
 (“old”) parameter values. Newton updates and other updates that depend
@@ -769,6 +918,7 @@ Markdown prose and code examples.
 
 ``` r
 ?fit_em             # Complete-data likelihood, E-step, weighted M-step
+?MviBernoulli      # Binary observations and the weighted probability update
 ?MviBinomial       # PMF, parameters, and beta-prior update derivation
 ?MvGaussian        # PDF, full covariance, and constrained update derivation
 ?MviGaussian       # Product density, weighted mean and variance derivation
