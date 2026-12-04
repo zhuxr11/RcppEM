@@ -12,11 +12,13 @@ status](https://www.r-pkg.org/badges/version/RcppEM)](https://CRAN.R-project.org
 [![R-CMD-check](https://github.com/zhuxr11/RcppEM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/zhuxr11/RcppEM/actions/workflows/R-CMD-check.yaml)
 [![Download
 stats](https://cranlogs.r-pkg.org/badges/grand-total/RcppEM)](https://CRAN.R-project.org/package=RcppEM)
+[![Codecov test
+coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.codecov.io/gh/zhuxr11/RcppEM)
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-04 15:44:39.741192<br /> **Compiled**: 2026-12-04
-15:51:21.635986
+**Modified**: 2026-12-04 22:47:52.452259<br /> **Compiled**: 2026-12-04
+22:48:17.844701
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -44,6 +46,8 @@ From the project root, use the project’s renv environment:
 
 ``` r
 renv::restore()
+renv::install(c("testthat", "roxygen2", "usethis", "pkgbuild",
+                "pkgload", "knitr", "rmarkdown"))
 Rcpp::compileAttributes()
 roxygen2::roxygenise()
 renv::install(".", rebuild = TRUE)
@@ -51,14 +55,13 @@ renv::install(".", rebuild = TRUE)
 
 The minimum supported R version is 4.0.0. Building from source requires
 a C++17 compiler and the R development toolchain (Rtools40 for R 4.0/4.1
-on Windows, or the matching Rtools release for newer R versions).
-Development dependencies are recorded in renv.lock; this lockfile
-describes the development environment rather than the minimum versions
-for all users. Older R versions may need older compatible releases of
-development tools. testthat is a suggested dependency with minimum
-version 3.0.0. Use renv::status(dev = TRUE) to check this development
-environment, including the suggested testing and documentation
-dependencies recorded in the lockfile.
+on Windows, or the matching Rtools release for newer R versions). The
+lockfile records runtime dependencies under the project’s explicit
+snapshot policy. Development and suggested packages are installed
+separately and are not version-pinned by this lockfile. Older R versions
+may need compatible releases of development tools. testthat is a
+suggested dependency with minimum version 3.0.0. Use renv::status() to
+check the dependencies tracked by the lockfile.
 
 ## Component families
 
