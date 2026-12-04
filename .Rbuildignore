@@ -10,3 +10,6 @@
 ^RcppEM_.*\.tar\.gz$
 ^RcppEM\.Rcheck$
 ^README\.Rmd$
+
+^EXTRADISTR-CHECKLIST\.md$
+^\.github$

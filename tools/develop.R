@@ -1,9 +1,11 @@
 # Run from the package root in the activated renv project.
 options(repos = c(CRAN = "https://cloud.r-project.org"))
-packages <- c("Rcpp", "RcppArmadillo", "roxygen2", "usethis", "testthat", "pkgbuild", "pkgload", "knitr", "rmarkdown")
+packages <- c("extraDistr", "Rcpp", "RcppArmadillo", "roxygen2", "usethis", "testthat", "pkgbuild", "pkgload", "knitr", "rmarkdown")
 missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) renv::install(missing)
 usethis::use_package("R", type = "Depends", min_version = "4.0.0")
+usethis::use_package("extraDistr", type = "Imports", min_version = "1.10.0.5")
+usethis::use_package("extraDistr", type = "LinkingTo", min_version = "1.10.0.5")
 usethis::use_package("Rcpp", type = "Imports")
 usethis::use_package("Rcpp", type = "LinkingTo")
 usethis::use_package("RcppArmadillo", type = "LinkingTo")
