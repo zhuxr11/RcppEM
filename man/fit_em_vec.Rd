@@ -43,7 +43,7 @@ parameters, weights, and controls. Execution is serial.
 x <- matrix(c(0, 1, 0, 1), ncol = 1)
 y <- matrix(c(-2, -1, 1, 2), ncol = 1)
 fits <- fit_em_vec(list(binary = x, continuous = y),
-  list(mvi_binomial(0.5), mv_gaussian()), K = c(2, 2))
+  list(mvi_bernoulli(0.5), mv_gaussian()), K = c(2, 2))
 }
 \seealso{
 \code{\link[=fit_em]{fit_em()}}

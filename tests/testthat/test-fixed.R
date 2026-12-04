@@ -97,7 +97,7 @@ test_that("Gamma, Beta, Weibull and negative binomial take conditional Newton st
   expect_equal(f$parameters[[1]]$shape2[1], b)
   mirrored <- fixed_one(1-x, fixed(mvi_beta(), shape1 = b), fixed_start(shape1 = b, shape2 = a))
   expect_equal(mirrored$parameters[[1]]$shape2[1], expected)
-  bounded <- fit_em(fixed_matrix(x), fixed(mvi_beta(max_concentration = 10), shape1 = 9.9))
+  bounded <- fit_em(fixed_matrix(x), fixed(mvi_beta(max_conc = 10), shape1 = 9.9))
   expect_lte(bounded$parameters[[1]]$shape2[1], .1 + 1e-10)
 
   x <- c(1, 2, 4)
@@ -146,7 +146,7 @@ test_that("Student t, Cauchy and logistic respect conditional location and scale
 
 test_that("single-block families and cube components can be completely fixed", {
   x <- fixed_matrix(c(0, 1, 1))
-  for (case in list(list(mvi_binomial(), "probability", .25),
+  for (case in list(list(mvi_bernoulli(), "probability", .25),
                    list(mvi_poisson(), "lambda", 3),
                    list(mvi_exponential(), "scale", 2),
                    list(mvi_chisquared(), "df", 2))) {
@@ -182,7 +182,7 @@ test_that("invalid constraints and conflicting initial values fail clearly", {
   expect_error(fit_em(x, fixed(mv_gaussian(), covariance = -diag(2))), "positive definite")
   expect_error(fit_em(x, fixed(mvi_gamma(shape = 2), shape = 3)), "fixed_shape")
   expect_error(fit_em(x, fixed(mvi_geometric(), size = 2)), "fixed_size")
-  expect_error(fit_em(x, fixed(mvi_beta(max_concentration = 10), shape1 = 10)), "no positive")
+  expect_error(fit_em(x, fixed(mvi_beta(max_conc = 10), shape1 = 10)), "no positive")
   expect_error(fixed_one(c(1,2), fixed(mv_gaussian(), mean = 0),
                          fixed_start(mean = 1, covariance = 1)), "conflicts with fixed")
 })

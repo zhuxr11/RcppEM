@@ -6,7 +6,11 @@
 \alias{Rcpp_MviMultinomial-class}
 \title{Independent-feature multinomial components on category-count data}
 \usage{
-mvi_multinomial()
+mvi_multinomial(prob_penalty = 0)
+}
+\arguments{
+\item{prob_penalty}{Nonnegative symmetric Dirichlet log-prior coefficient.
+Zero gives maximum likelihood; positive \eqn{r} uses concentrations \eqn{r+1}.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -21,13 +25,13 @@ Supply an array with dimensions observations, categories, features. A matrix
 feature; conversion to a one-feature array emits a message.
 In C++ use \code{arma::Cube<std::int64_t>} or \code{arma::Cube<double>}.
 Counts and their per-observation-feature totals must be nonnegative integers
-no larger than 2^53 - 1. The total \eqn{N_i=\sum_c x_{ic}} is conditioned on
+no larger than \eqn{2^{53}-1}. The total \eqn{N_i=\sum_c x_{ic}} is conditioned on
 and inferred from data; the separate N argument is not accepted.
 For category probabilities \eqn{p_c\ge0}, \eqn{\sum_c p_c=1},
 \deqn{f(x_i;p,N_i)=\frac{N_i!}{\prod_c x_{ic}!}\prod_c p_c^{x_{ic}}.}
 The multivariate-feature model multiplies these PMFs over features.
 Evaluation uses sequential conditional binomials via \code{R::dbinom},
-retaining the full normalizing constant. Total=1 is categorical.
+retaining the full normalizing constant. A total of one is categorical.
 }
 
 \section{Parameter derivation}{
@@ -36,8 +40,17 @@ Define \eqn{C_c=\sum_iq_i x_{ic}}. The parameter-dependent objective is
 \eqn{\sum_c C_c\log p_c}. A Lagrange multiplier for \eqn{\sum_c p_c=1}
 gives \eqn{C_c/p_c=\lambda}, and summing gives
 \eqn{\lambda=\sum_iq_iN_i}. Therefore
-\deqn{p_c^{new}=\frac{\sum_iq_i x_{ic}}{\sum_iq_i N_i}.}
-If the denominator is zero, retain the previous probability vector.
+\deqn{p_c^{\mathrm{new}}=\frac{\sum_iq_i x_{ic}}{\sum_iq_i N_i}.}
+With \eqn{r} equal to \code{prob_penalty}, add the Dirichlet log-prior term
+\deqn{P(p)=r\sum_{c=1}^d\log p_c.}
+The same Lagrange-multiplier argument gives
+\deqn{p_c^{\mathrm{new}}=\frac{C_c+r}{\sum_v C_v+dr}.}
+Positive \eqn{r} makes every probability interior, even for unseen categories.
+With no effective trials it returns the uniform prior mode. If both
+effective trials and penalty are zero, retain the previous vector.
+This is MAP under \eqn{\mathrm{Dirichlet}(r+1,\ldots,r+1)}, not a posterior-mean convention.
+The penalty enters the reported objective once per component-feature;
+see \link{RcppEM-penalties}.
 The parameter \code{probability} is a categories-by-features matrix.
 This differs from MviBinomial, which models separate independent trials
 for each scalar feature rather than mutually exclusive categories.

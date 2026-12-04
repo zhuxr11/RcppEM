@@ -1,13 +1,15 @@
 #' Independent-feature multivariate binomial components
 #'
 #' Construct a reusable C++ binomial component through Rcpp Modules.
-#' Use \code{mvi_binomial(penalty)} or construct the module class directly
-#' with \code{methods::new(MviBinomial, penalty)}. The class stores
+#' Use \code{mvi_binomial(prob_penalty)} or construct the module class directly
+#' with \code{methods::new(MviBinomial, prob_penalty)}. The class stores
 #' hyperparameters only; fitting does not modify it.
 #'
-#' @param penalty Nonnegative symmetric beta-prior coefficient r. Zero gives
+#' See [RcppEM-penalties] for related probability and shape hyperpriors.
+#'
+#' @param prob_penalty Nonnegative symmetric beta-prior coefficient \eqn{r}. Zero gives
 #'   maximum likelihood. A positive value gives MAP estimation with independent
-#'   Beta(r + 1, r + 1) priors.
+#'   \eqn{\mathrm{Beta}(r+1,r+1)} priors.
 #'
 #' @section Probability mass function:
 #' Observations \eqn{X} and trial counts \eqn{N} are n-by-p matrices.
@@ -18,7 +20,8 @@
 #' The parameters are feature probabilities \eqn{0\le p_{jk}\le1};
 #' \eqn{N} is fixed data, not estimated. The complete PMF, including binomial
 #' coefficients, is used when reporting the likelihood. Bernoulli is exactly
-#' the case \eqn{N_{ij}=1}; omitting N from [fit_em()] selects this case.
+#' the case \eqn{N_{ij}=1}. Binomial models require explicit N, including \eqn{N=1};
+#' use [mvi_bernoulli()] for binary data without N.
 #'
 #' @section Parameter update:
 #' Write \eqn{q_{ik}=w_i r_{ik}} for sample-weighted responsibilities.
@@ -34,11 +37,11 @@
 #' Solving for zero yields
 #' \deqn{p_{jk}^{\mathrm{new}}=
 #' \frac{\sum_iq_{ik}x_{ij}+r}{\sum_iq_{ik}N_{ij}+2r}.}
-#' This maximizes the concave scalar objective; with r=0 the solution may be
+#' This maximizes the concave scalar objective; with \eqn{r=0} the solution may be
 #' on the boundary. If the denominator is zero, the parameter is unidentified
 #' and its previous value is retained (initially 0.5).
 #' The log penalty is \eqn{r\sum_j[\log p_{jk}+\log(1-p_{jk})]};
-#' constants depending only on r are omitted from the reported objective.
+#' constants depending only on \eqn{r} are omitted from the reported objective.
 #'
 #' @section Initialization:
 #' The same probability update is used with sample-weighted, softened initial
@@ -57,7 +60,7 @@
 #' also represent feature counts. The virtual trial_count() method implements
 #' these rules inside MviBinomial, without materializing a repeated matrix.
 #' In the typed C++ Data object, use a 1-by-1 matrix for a scalar or a row/column
-#' matrix for feature counts; empty trials selects Bernoulli.
+#' matrix for feature counts. Empty trials is an error for binomial components.
 #' Counts must be finite, integer-valued,
 #' and satisfy \eqn{0\le X_{ij}\le N_{ij}}. Zero trials carry no information.
 #' R numeric counts must not exceed \eqn{2^{53}-1}. The header API additionally
@@ -69,23 +72,23 @@
 #' depends on the platform's long-double representation. A bit64 integer64
 #' object is not interpreted as an ordinary numeric matrix.
 #'
-#' @return A concrete Rcpp module object with a read-only penalty property.
+#' @return A concrete Rcpp module object with a read-only \code{prob_penalty} property.
 #'   Its pointer() method returns an owning C++ handle for the fitting wrappers.
 #'   External pointers are session-local; reconstruct objects after
 #'   serialization rather than reusing saved pointer values.
 #' @name MviBinomial
 #' @aliases Rcpp_MviBinomial-class
-#' @seealso [fit_em()], [MvGaussian], [RcppEM-extension]
+#' @seealso [fit_em()], [MviBernoulli], [MvGaussian], [RcppEM-extension]
 #' @examples
-#' dist <- mvi_binomial(penalty = 0.5)
+#' dist <- mvi_binomial(prob_penalty = 0.5)
 #' x <- matrix(c(1, 3, 8, 9), ncol = 1)
 #' N <- matrix(10L, nrow(x), ncol(x))
 #' fit <- fit_em(x, dist, K = 2, N = N)
 #' fit$parameters
 #' direct <- methods::new(MviBinomial, 0.5)
 #' @export
-mvi_binomial <- function(penalty = 0) {
-  methods::new(MviBinomial, penalty)
+mvi_binomial <- function(prob_penalty = 0) {
+  methods::new(MviBinomial, prob_penalty)
 }
 
 #' Multivariate Gaussian components with full covariance
@@ -125,7 +128,7 @@ mvi_binomial <- function(penalty = 0) {
 #' maximum-likelihood covariance
 #' \deqn{S_k=\frac{\sum_iq_{ik}
 #' (x_i-\mu_k^{\mathrm{new}})(x_i-\mu_k^{\mathrm{new}})^\mathsf{T}}{n_k}.}
-#' The denominator is n_k, not n_k minus one.
+#' The denominator is \eqn{n_k}, not \eqn{n_k-1}.
 #'
 #' With the fixed constraint \eqn{\Sigma_k\succeq\epsilon I}, diagonalize
 #' \eqn{S_k=U\operatorname{diag}(s_j)U^\mathsf{T}}. Maximizing the constrained
@@ -133,8 +136,8 @@ mvi_binomial <- function(penalty = 0) {
 #' \eqn{d_j\ge\epsilon}, giving
 #' \deqn{\Sigma_k^{\mathrm{new}}=
 #' U\operatorname{diag}(\max(s_j,\epsilon))U^\mathsf{T}.}
-#' This is an eigenvalue constraint, not addition of a ridge to S_k.
-#' For n_k=0, the previous mean and covariance are retained.
+#' This is an eigenvalue constraint, not addition of a ridge to \eqn{S_k}.
+#' For \eqn{n_k=0}, the previous mean and covariance are retained.
 #'
 #' @section Initialization:
 #' Weighted, softened successful clustering or explicit random assignments replace the E-step

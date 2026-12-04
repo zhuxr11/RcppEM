@@ -6,10 +6,14 @@
 \alias{Rcpp_MviExponential-class}
 \title{Independent-feature exponential components}
 \usage{
-mvi_exponential(min_scale = 1e-08)
+mvi_exponential(min_scale = 1e-08, rate_penalty = 0)
 }
 \arguments{
 \item{min_scale}{Positive lower bound on the scale.}
+
+\item{rate_penalty}{Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
+Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
+the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -23,8 +27,25 @@ The scale parameterization, used by \code{R::dexp}, is
 \deqn{f(x;s)=s^{-1}\exp(-x/s),\quad x\ge0.}
 \eqn{Q/W=-\log s-\langle X\rangle/s}; its derivative
 \eqn{-1/s+\langle X\rangle/s^2} gives
-\deqn{s^{new}=\max(s_{min},\langle X\rangle),\qquad rate^{new}=1/s^{new}.}
+\deqn{s^{\mathrm{new}}=\max(s_{\min},\langle X\rangle),\qquad rate^{\mathrm{new}}=1/s^{\mathrm{new}}.}
 The stored parameter is \code{scale}, not rate.
+}
+
+\section{Conjugate Gamma penalty}{
+
+Let \eqn{q_i=w_i r_{ik}} and \eqn{W=\sum_i q_i}. The sampling density is
+unchanged. The unpenalized update formulas above apply when \eqn{r=0};
+for \eqn{r>0}, add
+\eqn{P(\theta)=r(\log\theta-\theta)} once per component-feature.
+The prior acts on rate \eqn{\theta=1/s}, with stored \code{scale} \eqn{s}.
+For \eqn{S=\sum_i q_i x_i}, \eqn{Q+P=(W+r)\log\theta-(S+r)\theta+C}, hence
+\deqn{\theta^{\mathrm{new}}=(W+r)/(S+r),\qquad
+s^{\mathrm{new}}=\max(s_{\min},(S+r)/(W+r)).}
+With no effective observations, a free penalized parameter takes its constrained
+prior mode; other unidentified parameters retain their previous values.
+\code{\link[=fixed]{fixed()}} leaves held values unchanged. No Jacobian is added when evaluating
+this prior through the stored scale or variance: MAP is defined in the named
+rate, precision, or shape parameterization.
 }
 
 \section{Data and initialization}{
@@ -42,8 +63,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

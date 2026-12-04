@@ -6,10 +6,10 @@
 \alias{Rcpp_MviDirichlet-class}
 \title{Independent-feature Dirichlet components on simplex-valued data}
 \usage{
-mvi_dirichlet(max_concentration = 1e+06)
+mvi_dirichlet(max_conc = 1e+06)
 }
 \arguments{
-\item{max_concentration}{Upper bound on the sum of concentrations per feature.}
+\item{max_conc}{Upper bound on the sum of concentrations per feature.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -52,10 +52,10 @@ R's \code{R::digamma} and \code{R::trigamma} evaluate the special functions;
 RcppEM does not reimplement them. If the full step exceeds the concentration
 cap, the equality-constrained Newton correction is
 \deqn{b^{(t)}=
-\frac{A_{max}-A^{(t)}+\sum_c g_c^{(t)}/d_c^{(t)}}
+\frac{A_{\max}-A^{(t)}+\sum_c g_c^{(t)}/d_c^{(t)}}
 {\sum_c1/d_c^{(t)}}.}
-Starting from eta=1 (or the largest positive-feasible fraction), halve eta
-until concentrations remain positive, their sum satisfies the cap, and Q
+Starting from \eqn{\eta=1} (or the largest positive-feasible fraction), halve \eqn{\eta}
+until concentrations remain positive, their sum satisfies the cap, and \eqn{Q}
 does not decrease beyond rounding tolerance. Exactly ONE joint vector step
 is taken per outer EM iteration from the previous concentrations.
 No inner convergence loop is run. If no acceptable step is found, retain the

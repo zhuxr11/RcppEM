@@ -6,7 +6,12 @@
 \alias{Rcpp_MviPoisson-class}
 \title{Independent-feature Poisson components}
 \usage{
-mvi_poisson()
+mvi_poisson(rate_penalty = 0)
+}
+\arguments{
+\item{rate_penalty}{Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
+Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
+the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -19,8 +24,27 @@ Independent-feature Poisson components
 \deqn{f(x;\lambda)=e^{-\lambda}\lambda^x/x!,\quad x=0,1,\ldots.}
 The feature objective is \eqn{Q/W=\langle X\rangle\log\lambda-\lambda+C}.
 Its derivative is \eqn{\langle X\rangle/\lambda-1}, giving
-\deqn{\lambda^{new}=\langle X\rangle.}
+\deqn{\lambda^{\mathrm{new}}=\langle X\rangle.}
 The boundary value zero is allowed. The parameter key is \code{lambda}.
+}
+
+\section{Conjugate Gamma penalty}{
+
+Let \eqn{q_i=w_i r_{ik}} and \eqn{W=\sum_i q_i}. The sampling density is
+unchanged. The unpenalized update formulas above apply when \eqn{r=0};
+for \eqn{r>0}, add
+\eqn{P(\theta)=r(\log\theta-\theta)} once per component-feature.
+For \eqn{S=\sum_i q_i x_i} and \eqn{W=\sum_i q_i},
+\eqn{Q+P=(S+r)\log\lambda-(W+r)\lambda+C}.
+Setting its derivative to zero gives
+\deqn{\lambda^{\mathrm{new}}=(S+r)/(W+r).}
+The prior acts on \code{lambda}; even all-zero counts give a positive estimate
+when \eqn{r>0}.
+With no effective observations, a free penalized parameter takes its constrained
+prior mode; other unidentified parameters retain their previous values.
+\code{\link[=fixed]{fixed()}} leaves held values unchanged. No Jacobian is added when evaluating
+this prior through the stored scale or variance: MAP is defined in the named
+rate, precision, or shape parameterization.
 }
 
 \section{Data and initialization}{
@@ -38,8 +62,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

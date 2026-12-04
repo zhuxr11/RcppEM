@@ -6,10 +6,10 @@
 \alias{Rcpp_MviBeta-class}
 \title{Independent-feature beta components}
 \usage{
-mvi_beta(max_concentration = 1e+06)
+mvi_beta(max_conc = 1e+06)
 }
 \arguments{
-\item{max_concentration}{Upper bound on shape1 + shape2 for each feature.}
+\item{max_conc}{Upper bound on \eqn{a+b} (\code{shape1 + shape2}) for each feature.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -58,8 +58,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

@@ -2,9 +2,9 @@
 #'
 #' Public templates, abstract interfaces, concrete components, and hooks are
 #' available in \code{<RcppEM.h>}. Downstream packages should declare
-#' \code{LinkingTo: RcppEM, Rcpp, RcppArmadillo}, import RcppEM so its DLL is
+#' \code{LinkingTo: RcppEM, Rcpp, RcppArmadillo, extraDistr}, import RcppEM so its DLL is
 #' loaded for generated callable wrappers, and compile with C++17. Standalone
-#' sourceCpp files can use \code{// [[Rcpp::depends(RcppEM, RcppArmadillo)]]}.
+#' sourceCpp files can use \code{// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]}.
 #'
 #' @section Typed core:
 #' \code{Component<Array, Param>} is abstract: its name(), measure(),
@@ -42,6 +42,12 @@
 #' All concrete distribution methods remain virtual.
 #'
 
+#' Additional scalar classes in \link{RcppEM-extraDistr} batch their density calls
+#' through virtual native_log_density(). Override that method or log_density()
+#' when changing a density; scalar_log_density() is a convenience wrapper.
+#' Their headers also require extraDistr, and its namespace must be available
+#' at runtime for the registered C++ callables.
+#'
 #' @section Fixed parameter decorators:
 #' [fixed()] exposes the owning C++ `RcppEM::fixed(component, Parameters)`
 #' decorator in R. It holds whole named scalar, matrix or cube blocks constant.

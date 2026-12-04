@@ -20,11 +20,11 @@ Independent-feature Cauchy components
 \section{PDF and update}{
 
 \deqn{f(x;\mu,s)=1/\{\pi s[1+((x-\mu)/s)^2]\}.}
-MviCauchy inherits \link{MviStudentT} with fixed df=1 and uses the same
+MviCauchy inherits \link{MviStudentT} with fixed \code{df = 1} and uses the same
 augmented EM derivation with
-\eqn{u_i=2/[1+((x_i-\mu^{old})/s^{old})^2]}.
-Thus \eqn{\mu^{new}=\sum q_i u_i x_i/\sum q_i u_i} and
-\eqn{s^{new}=\max(s_{min},\sqrt{\sum q_i u_i(x_i-\mu^{new})^2/W})}.
+\eqn{u_i=2/[1+((x_i-\mu^{\mathrm{old}})/s^{\mathrm{old}})^2]}.
+Thus \eqn{\mu^{\mathrm{new}}=\sum q_i u_i x_i/\sum q_i u_i} and
+\eqn{s^{\mathrm{new}}=\max(s_{\min},\sqrt{\sum q_i u_i(x_i-\mu^{\mathrm{new}})^2/W})}.
 Its mean and covariance do not exist; \code{location} is not a mean.
 Parameter keys: \code{location}, \code{scale}.
 }
@@ -44,8 +44,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

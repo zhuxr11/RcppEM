@@ -252,6 +252,18 @@
       ],
       "Hash": "94cf2c54237f6841cee68e3ba4ab5a14"
     },
+    "extraDistr": {
+      "Package": "extraDistr",
+      "Version": "1.10.0.5",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "R",
+        "Rcpp",
+        "RcppArmadillo"
+      ],
+      "Hash": "678411b96db4b871bd98336049adc566"
+    },
     "fastmap": {
       "Package": "fastmap",
       "Version": "1.2.0",

@@ -5,11 +5,12 @@
 namespace RcppEM {
 template<class Scalar = double>
 class MviGamma : public IndependentMatrix<Scalar> {
+    detail::GammaPenalty conjugate_prior_;
     arma::vec fixed_shape_;
     double max_shape_, min_scale_;
 public:
-    explicit MviGamma(arma::vec shape = arma::vec(), double max_shape = 1e6, double min_scale = 1e-8)
-        : fixed_shape_(std::move(shape)), max_shape_(max_shape),
+    explicit MviGamma(arma::vec shape = arma::vec(), double max_shape = 1e6, double min_scale = 1e-8, double rate_penalty = 0)
+        : conjugate_prior_(rate_penalty), fixed_shape_(std::move(shape)), max_shape_(max_shape),
           min_scale_(detail::positive_bound(min_scale, "min_scale")) {
         detail::fixed_positive(fixed_shape_, "shape");
         detail::check_upper(max_shape, "max_shape");
@@ -17,14 +18,23 @@ public:
     virtual arma::vec fixed_shape() const { return fixed_shape_; }
     virtual double max_shape() const { return max_shape_; }
     virtual double min_scale() const { return min_scale_; }
+    virtual double rate_penalty() const { return conjugate_prior_.strength(); }
+    virtual double log_penalty(const Parameters& p) const override {
+        return conjugate_prior_.value(matrix_parameter(p, "scale"), -1);
+    }
+    virtual void update_empty_parameters(const Data<arma::Mat<Scalar>>&,
+            Parameters& p, const Parameters& held) const override {
+        if (rate_penalty() > 0 && !held.count("scale"))
+            std::get<arma::mat>(p["scale"]).fill(std::max(1.0, min_scale_));
+    }
     virtual std::string name() const override { return "MviGamma"; }
     virtual bool uses_previous_parameters(const Data<arma::Mat<Scalar>>&,
             const arma::Col<double>& q) const override {
-        return fixed_shape_.n_elem == 0 || arma::accu(q) == 0;
+        return fixed_shape_.n_elem == 0 || (arma::accu(q) == 0 && rate_penalty() == 0);
     }
     virtual bool uses_previous_free_parameters(const Data<arma::Mat<Scalar>>& d,
             const arma::vec& q, const Parameters& held) const override {
-        return held.count("shape") ? arma::accu(q) == 0 : uses_previous_parameters(d, q);
+        return held.count("shape") ? (arma::accu(q) == 0 && rate_penalty() == 0) : uses_previous_parameters(d, q);
     }
     virtual bool supported(double x) const override { return x > 0; }
     virtual std::vector<std::string> parameter_names() const override { return {"shape", "scale"}; }
@@ -56,23 +66,25 @@ public:
             arma::uword j, Parameters& p, const Parameters& held) const override {
         const double mean = detail::weighted_mean(d.x, j, q);
         const double mean_log = detail::weighted_average(d.x, j, q, [](double x) { return std::log(x); });
+        const double weight = arma::accu(q), t = rate_penalty() / weight;
+        auto scale_mode = [&](double shape) { return conjugate_prior_.mode(weight, mean, shape); };
         double a;
         if (held.count("shape")) a = matrix_parameter(p, "shape")[j];
         else if (fixed_shape_.n_elem) a = detail::feature_value(fixed_shape_, j);
         else {
             a = detail::newton_maximize(matrix_parameter(p, "shape")[j], 1e-8, max_shape_,
                 [&](double shape) {
-                    const double scale = held.count("scale") ? matrix_parameter(p, "scale")[j] : std::max(min_scale_, mean / shape);
-                    const bool floor_active = held.count("scale") || mean / shape < min_scale_;
+                    const double scale = held.count("scale") ? matrix_parameter(p, "scale")[j] : std::max(min_scale_, scale_mode(shape));
+                    const bool floor_active = held.count("scale") || scale_mode(shape) < min_scale_;
                     return arma::vec{
-                        (shape - 1) * mean_log - mean / scale - R::lgammafn(shape) - shape * std::log(scale),
+                        (shape - 1) * mean_log - mean / scale - R::lgammafn(shape) - shape * std::log(scale) - t * (std::log(scale) + 1 / scale),
                         mean_log - std::log(scale) - R::digamma(shape),
-                        (floor_active ? 0.0 : 1 / shape) - R::trigamma(shape)};
+                        (floor_active ? 0.0 : 1 / (shape + t)) - R::trigamma(shape)};
                 });
         }
 
         std::get<arma::mat>(p["shape"])[j] = a;
-        if (!held.count("scale")) std::get<arma::mat>(p["scale"])[j] = std::max(min_scale_, mean / a);
+        if (!held.count("scale")) std::get<arma::mat>(p["scale"])[j] = std::max(min_scale_, scale_mode(a));
     }
 };
 
@@ -196,22 +208,43 @@ template<class Scalar = std::int64_t>
 class MviNegativeBinomial : public IndependentMatrix<Scalar> {
     arma::vec fixed_size_;
     double max_size_;
+    double prob_penalty_;
 public:
-    explicit MviNegativeBinomial(arma::vec size = arma::vec(), double max_size = 1e6)
-        : fixed_size_(std::move(size)), max_size_(max_size) {
+    explicit MviNegativeBinomial(arma::vec size = arma::vec(), double max_size = 1e6,
+            double prob_penalty = 0)
+        : fixed_size_(std::move(size)), max_size_(max_size), prob_penalty_(prob_penalty) {
+        require(std::isfinite(prob_penalty) && prob_penalty >= 0, "prob_penalty must be finite and nonnegative.");
         detail::fixed_positive(fixed_size_, "size"); detail::check_upper(max_size, "max_size");
     }
     virtual arma::vec fixed_size() const { return fixed_size_; }
     virtual double max_size() const { return max_size_; }
+    virtual double prob_penalty() const { return prob_penalty_; }
+    virtual double log_penalty(const Parameters& p) const override {
+        const auto& size = matrix_parameter(p, "size");
+        const auto& mean = matrix_parameter(p, "mean");
+        double out = 0;
+        if (prob_penalty_ > 0) for (arma::uword j=0;j<size.n_elem;++j)
+            out += prob_penalty_ * (-std::log1p(mean[j]/size[j]) - std::log1p(size[j]/mean[j]));
+        return out;
+    }
+    virtual void update_parameters(const Data<arma::Mat<Scalar>>& d,
+            const arma::vec& q, Parameters& p) const override { update_free_parameters(d,q,p,{}); }
+    virtual void update_free_parameters(const Data<arma::Mat<Scalar>>& d,
+            const arma::vec& q, Parameters& p, const Parameters& held) const override {
+        if (arma::accu(q) == 0 && prob_penalty_ == 0) return;
+        for (arma::uword i=0;i<q.n_elem;++i)
+            require(q[i] == 0 || this->row_supported(d,i), "Negative-binomial responsibility outside support.");
+        for (arma::uword j=0;j<d.x.n_cols;++j) update_free_feature(d,q,j,p,held);
+    }
     virtual std::string name() const override { return "MviNegativeBinomial"; }
     virtual bool uses_previous_parameters(const Data<arma::Mat<Scalar>>&,
             const arma::Col<double>& q) const override {
-        return fixed_size_.n_elem == 0 || arma::accu(q) == 0;
+        return fixed_size_.n_elem == 0 || (arma::accu(q) == 0 && prob_penalty_ == 0);
     }
     virtual std::string measure() const override { return "counting"; }
     virtual bool uses_previous_free_parameters(const Data<arma::Mat<Scalar>>& d,
             const arma::vec& q, const Parameters& held) const override {
-        return held.count("size") ? arma::accu(q) == 0 : uses_previous_parameters(d, q);
+        return held.count("size") ? (arma::accu(q) == 0 && prob_penalty_ == 0) : uses_previous_parameters(d, q);
     }
     virtual bool supported(double x) const override { return x >= 0 && std::floor(x) == x; }
     virtual std::vector<std::string> parameter_names() const override { return {"mean", "size"}; }
@@ -228,6 +261,8 @@ public:
     virtual void validate_feature(const Parameters& p, arma::uword j) const override {
         const double size = matrix_parameter(p, "size")[j];
         require(size > 0 && matrix_parameter(p, "mean")[j] >= 0, "Invalid negative-binomial mean or size.");
+        if (prob_penalty_ > 0) require(matrix_parameter(p,"mean")[j] > 0,
+                "A positive prob_penalty requires a strictly positive negative-binomial mean.");
         if (fixed_size_.n_elem)
             require(size == detail::feature_value(fixed_size_, j), "Negative-binomial size differs from fixed_size.");
         else require(size >= 1e-8 && size <= max_size_ * (1 + 1e-8), "Negative-binomial size violates estimation bounds.");
@@ -235,12 +270,60 @@ public:
     virtual double scalar_log_density(double x, const Parameters& p, arma::uword j) const override {
         return R::dnbinom_mu(x, matrix_parameter(p, "size")[j], matrix_parameter(p, "mean")[j], true);
     }
+    virtual void update_penalized_feature(const Data<arma::Mat<Scalar>>& d,
+            const arma::vec& q, arma::uword j, Parameters& p, const Parameters& held) const {
+        const double weight = arma::accu(q), normalization = weight > 0 ? weight : 1;
+        const double sample_mean = weight > 0 ? detail::weighted_mean(d.x,j,q) : 0;
+        double& mean = std::get<arma::mat>(p["mean"])[j];
+        double& size = std::get<arma::mat>(p["size"])[j];
+        const bool size_fixed = held.count("size") || fixed_size_.n_elem;
+        // With no data, retain size and set the probability to its prior mode.
+        if (weight == 0 && !held.count("mean")) {
+            if (prob_penalty_ > 0) mean = size;
+            return;
+        }
+        if (!held.count("mean")) {
+            if (prob_penalty_ > 0)
+                mean = static_cast<double>(static_cast<long double>(size) *
+                    (static_cast<long double>(weight)*sample_mean + prob_penalty_) /
+                    (static_cast<long double>(weight)*size + prob_penalty_));
+            else if (weight > 0) mean = sample_mean;
+        }
+        if (size_fixed) return;
+        if (mean == 0) {
+            return;
+        }
+        size = detail::newton_maximize(size,1e-8,max_size_,[&](double r) {
+            arma::vec terms(3, arma::fill::zeros);
+            if (prob_penalty_ > 0) {
+                const double strength = prob_penalty_ / normalization;
+                terms[0] += strength * (-std::log1p(mean/r)-std::log1p(r/mean));
+                terms[1] += strength * (1/r-2/(r+mean));
+                terms[2] += strength * (-1/(r*r)+2/((r+mean)*(r+mean)));
+            }
+            if (weight > 0) {
+                terms[1] += -std::log1p(mean/r)+(mean-sample_mean)/(r+mean);
+                terms[2] += mean/(r*(r+mean))-(mean-sample_mean)/((r+mean)*(r+mean));
+                for (arma::uword i=0;i<d.x.n_rows;++i) if (q[i]>0) {
+                    const double x=d.x(i,j), w=q[i]/weight;
+                    terms[0] += w*R::dnbinom_mu(x,r,mean,true);
+                    terms[1] += w*(R::digamma(r+x)-R::digamma(r));
+                    terms[2] += w*(R::trigamma(r+x)-R::trigamma(r));
+                }
+            }
+            return terms;
+        });
+    }
     virtual void update_feature(const Data<arma::Mat<Scalar>>& d, const arma::vec& q,
                                arma::uword j, Parameters& p) const override {
         update_free_feature(d, q, j, p, {});
     }
     virtual void update_free_feature(const Data<arma::Mat<Scalar>>& d, const arma::vec& q,
             arma::uword j, Parameters& p, const Parameters& held) const override {
+        if (prob_penalty_ > 0) {
+            update_penalized_feature(d,q,j,p,held);
+            return;
+        }
         const double sample_mean = detail::weighted_mean(d.x, j, q);
         const double mean = held.count("mean") ? matrix_parameter(p, "mean")[j] : sample_mean;
         double size = matrix_parameter(p, "size")[j];
@@ -278,7 +361,7 @@ public:
 template<class Scalar = std::int64_t>
 class MviGeometric : public MviNegativeBinomial<Scalar> {
 public:
-    MviGeometric() : MviNegativeBinomial<Scalar>(arma::vec{1.0}) {}
+    explicit MviGeometric(double prob_penalty = 0) : MviNegativeBinomial<Scalar>(arma::vec{1.0}, 1e6, prob_penalty) {}
     virtual std::string name() const override { return "MviGeometric"; }
     virtual double scalar_log_density(double x, const Parameters& p, arma::uword j) const override {
         return R::dgeom(x, 1 / (1 + matrix_parameter(p, "mean")[j]), true);

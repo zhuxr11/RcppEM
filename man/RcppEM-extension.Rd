@@ -6,9 +6,9 @@
 \description{
 Public templates, abstract interfaces, concrete components, and hooks are
 available in \code{<RcppEM.h>}. Downstream packages should declare
-\code{LinkingTo: RcppEM, Rcpp, RcppArmadillo}, import RcppEM so its DLL is
+\code{LinkingTo: RcppEM, Rcpp, RcppArmadillo, extraDistr}, import RcppEM so its DLL is
 loaded for generated callable wrappers, and compile with C++17. Standalone
-sourceCpp files can use \code{// [[Rcpp::depends(RcppEM, RcppArmadillo)]]}.
+sourceCpp files can use \code{// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]}.
 }
 \section{Typed core}{
 
@@ -47,6 +47,12 @@ Built-in matrix classes cover the scalar families listed in
 \code{MviDirichlet<T>} and \code{MviMultinomial<T>} use
 \code{arma::Cube<T>} with observations, coordinates, features as its axes.
 All concrete distribution methods remain virtual.
+
+Additional scalar classes in \link{RcppEM-extraDistr} batch their density calls
+through virtual native_log_density(). Override that method or log_density()
+when changing a density; scalar_log_density() is a convenience wrapper.
+Their headers also require extraDistr, and its namespace must be available
+at runtime for the registered C++ callables.
 }
 
 \section{Fixed parameter decorators}{

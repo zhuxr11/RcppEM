@@ -19,7 +19,7 @@ Independent-feature chi-squared components
 }
 \section{PDF and one-step parameter update}{
 
-Chi-squared with degrees of freedom nu is Gamma(nu/2, scale=2):
+Chi-squared with degrees of freedom \eqn{\nu} is Gamma with shape \eqn{\nu/2} and scale \eqn{2}:
 \deqn{f(x;\nu)=x^{\nu/2-1}e^{-x/2}/[2^{\nu/2}\Gamma(\nu/2)],\quad x>0.}
 Put \eqn{y=\langle\log X\rangle-\log 2}. The score is
 \eqn{[y-\psi(\nu/2)]/2} and curvature \eqn{-\psi_1(\nu/2)/4}.
@@ -45,8 +45,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

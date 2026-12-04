@@ -27,14 +27,14 @@ With shape a and scale s,
 \deqn{f(x;a,s)=(a/s)(x/s)^{a-1}\exp[-(x/s)^a],\quad x>0.}
 \eqn{Q/W=\log a-a\log s+(a-1)\langle\log X\rangle-\langle(X/s)^a\rangle}.
 Differentiating in scale gives
-\eqn{s_*(a)=\max(s_{min},\langle X^a\rangle^{1/a})}.
+\eqn{s_*(a)=\max(s_{\min},\langle X^a\rangle^{1/a})}.
 With fixed shape this is an exact update. At OLD shape, let
 \eqn{L=\log s_*(a)}, \eqn{u=\langle X^a\log X\rangle/\langle X^a\rangle},
 \eqn{v=\langle X^a(\log X)^2\rangle/\langle X^a\rangle-u^2}, and
 \eqn{\rho=\langle X^a\rangle e^{-aL}}. Profile derivatives are
 \deqn{g=1/a+\langle\log X\rangle-L-\rho(u-L),\qquad
-h=\begin{cases}-1/a^2-v,&s_*(a)>s_{min},\\
--1/a^2-\rho[v+(u-L)^2],&s_*(a)=s_{min}.\end{cases}}
+h=\begin{cases}-1/a^2-v,&s_*(a)>s_{\min},\\
+-1/a^2-\rho[v+(u-L)^2],&s_*(a)=s_{\min}.\end{cases}}
 One explicit update and the subsequent scale update are
 \deqn{a^{(t+1)}=a^{(t)}-\eta\,g^{(t)}/h^{(t)},\qquad
 s^{(t+1)}=s_*(a^{(t+1)}).}
@@ -59,8 +59,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

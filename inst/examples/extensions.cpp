@@ -1,6 +1,6 @@
 // Copy this installed example to a working directory, then compile with
 // Rcpp::sourceCpp("extensions.cpp"). See the README for a complete example.
-// [[Rcpp::depends(RcppEM, RcppArmadillo)]]
+// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]
 // [[Rcpp::plugins(cpp17)]]
 #include <RcppEM.h>
 

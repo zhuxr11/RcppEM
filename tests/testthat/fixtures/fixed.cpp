@@ -1,4 +1,4 @@
-// [[Rcpp::depends(RcppEM, RcppArmadillo)]]
+// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]
 // [[Rcpp::plugins(cpp17)]]
 #include <RcppEM.h>
 
@@ -131,4 +131,63 @@ Rcpp::List test_fixed_native() {
     RcppEM::require(rejected,"Unsupported partial update was not rejected.");
     return Rcpp::List::create(Rcpp::_["integer"]=true,Rcpp::_["matrix"]=true,
         Rcpp::_["cube"]=true,Rcpp::_["vectorized"]=true,Rcpp::_["extension"]=true);
+}
+
+// [[Rcpp::export]]
+Rcpp::List extra_native_checks() {
+    using namespace RcppEM;
+    Data<arma::mat> d{arma::mat(arma::vec{.2,.5,1,3}), {}};
+    arma::vec w{1,2,0,1};
+    MviLaplace<double> laplace;
+    Parameters p = laplace.initial_parameters(d);
+    laplace.update_parameters(d,w,p);
+    const Parameters saved = p;
+    laplace.update_parameters(d,arma::vec(4,arma::fill::zeros),p);
+    auto decorated = fixed(MviLaplace<double>(), Parameters{{"location",0.0}});
+    const auto fitted = fit_em(d, Components<arma::mat>{decorated}, w);
+    Data<arma::Mat<float>> typed{arma::conv_to<arma::Mat<float>>::from(d.x),{}};
+    MviHalfNormal<float> half;
+    Parameters hp = half.initial_parameters(typed);
+    half.update_parameters(typed,w,hp);
+    const Parameters blind1=laplace.blind_initialize_parameters(d,w,1,31);
+    const Parameters blind2=laplace.blind_initialize_parameters(d,w,1,31);
+    return Rcpp::List::create(
+        Rcpp::_["median"]=matrix_parameter(p,"location"),
+        Rcpp::_["scale"]=matrix_parameter(p,"scale"),
+        Rcpp::_["fixed_scale"]=matrix_parameter(fitted.parameters[0],"scale"),
+        Rcpp::_["typed_scale"]=matrix_parameter(hp,"scale"),
+        Rcpp::_["empty_preserved"]=detail::same_parameter_values(saved,p),
+        Rcpp::_["repeatable_blind"]=detail::same_parameter_values(blind1,blind2),
+        Rcpp::_["conditional_ignores_old"]=!MviInverseGamma<double>().uses_previous_free_parameters(d,w,Parameters{{"shape",2.0}}));
+}
+
+// [[Rcpp::export]]
+Rcpp::List bernoulli_native_checks() {
+    using namespace RcppEM;
+    using Counts = arma::Mat<std::int64_t>;
+    Counts x(3, 1); x[0] = 0; x[1] = 1; x[2] = 1;
+    Data<Counts> d{x, {}};
+    const arma::vec q{1,2,3};
+    MviBernoulli<> bernoulli(0.5);
+    auto p = bernoulli.initial_parameters(d);
+    bernoulli.validate_data(d);
+    bernoulli.update_parameters(d,q,p);
+    const auto held = fixed(MviBernoulli<>(), {{"probability",0.25}});
+    const auto fit = fit_em(d, Components<Counts>{held}, q);
+    bool missing_trials = false;
+    try { MviBinomial<>().validate_data(d); }
+    catch (const std::exception& e) {
+        missing_trials = std::string(e.what()).find("require explicit trial counts N") != std::string::npos;
+    }
+    auto saved = p;
+    MviBernoulli<>().update_parameters(d,arma::vec(3,arma::fill::zeros),p);
+    const auto blind1 = bernoulli.blind_initialize_parameters(d,q,1,17);
+    const auto blind2 = bernoulli.blind_initialize_parameters(d,q,1,17);
+    return Rcpp::List::create(
+        Rcpp::_["probability"] = matrix_parameter(p,"probability"),
+        Rcpp::_["log_density"] = bernoulli.log_density(d,p),
+        Rcpp::_["fixed_likelihood"] = fit.log_likelihood_history.back(),
+        Rcpp::_["missing_trials_rejected"] = missing_trials,
+        Rcpp::_["empty_preserved"] = detail::same_parameter_values(saved,p),
+        Rcpp::_["repeatable_blind"] = detail::same_parameter_values(blind1,blind2));
 }

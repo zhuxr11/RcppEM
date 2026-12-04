@@ -6,12 +6,15 @@
 \alias{Rcpp_MviNegativeBinomial-class}
 \title{Independent-feature negative-binomial components}
 \usage{
-mvi_negative_binomial(size = NULL, max_size = 1e+06)
+mvi_negative_binomial(size = NULL, max_size = 1e+06, prob_penalty = 0)
 }
 \arguments{
 \item{size}{NULL to estimate size, or a positive fixed scalar/feature vector.}
 
 \item{max_size}{Upper bound on estimated size; ignored for fixed size.}
+
+\item{prob_penalty}{Nonnegative \eqn{\mathrm{Beta}(c+1,c+1)} log-prior coefficient \eqn{c}
+on success probability \eqn{p=r/(r+\mu)}, where \eqn{r} is \code{size} and \eqn{\mu} is \code{mean}. Zero disables this term.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -19,6 +22,32 @@ A reusable concrete Rcpp module component with a pointer() method.
 \description{
 Independent-feature negative-binomial components
 }
+\section{Penalties and conditional updates}{
+
+Let \eqn{c} denote \code{prob_penalty}. Add
+\deqn{P(\mu,r)=c[\log p+\log(1-p)],\quad p=r/(r+\mu).}
+This is the log prior defined in \eqn{(p,r)} coordinates, evaluated through
+the stored \code{mean} and \code{size} parameters; no change-of-variable Jacobian is added.
+With \eqn{W=\sum_i q_i} and \eqn{S=\sum_i q_i x_i}, the conditional mean update is
+\deqn{\mu^{\mathrm{new}}=\frac{r^{\mathrm{old}}(S+c)}{Wr^{\mathrm{old}}+c}.}
+With fixed size this is equivalently
+\eqn{p^{\mathrm{new}}=(Wr+c)/(Wr+S+2c)}. If mean is fixed, skip its update.
+For the subsequent size step, let the unpenalized conditional score and
+curvature at the NEW/fixed mean be
+\deqn{g_0=\langle\psi(X+r)-\psi(r)\rangle-\log(1+\mu/r)
+            +(\mu-\langle X\rangle)/(r+\mu),}
+\deqn{h_0=\langle\psi_1(X+r)-\psi_1(r)\rangle+
+\mu/[r(r+\mu)]-(\mu-\langle X\rangle)/(r+\mu)^2.}
+Add the penalty derivatives to the unnormalized objective derivatives:
+\deqn{g= Wg_0+c[1/r-2/(r+\mu)],}
+\deqn{h= Wh_0+c[-1/r^2+2/(r+\mu)^2].}
+Apply one safeguarded size step \eqn{r^{\mathrm{new}}=r^{\mathrm{old}}-g/h}. A fixed size is not updated.
+Positive \eqn{c} requires positive mean; fixing \eqn{\mu=0} is incompatible with it.
+With \eqn{W=0}, free mean takes the value of size (so \eqn{p=1/2}) and
+unidentified size is retained. With fixed mean, take a conditional size step.
+There is no prior on size. See \link{RcppEM-penalties}.
+}
+
 \section{PMF}{
 
 With mean \eqn{\mu\ge0} and size \eqn{r>0},
@@ -31,6 +60,7 @@ The variance is \eqn{\mu+\mu^2/r}, and success probability
 
 \section{Sequential parameter updates}{
 
+The following formulas have \code{prob_penalty = 0}.
 The mean score is \eqn{r(\langle X\rangle-\mu)/[\mu(r+\mu)]}, so first
 \deqn{\mu^{(t+1)}=\langle X\rangle.}
 With this NEW mean and OLD size, compute
@@ -42,12 +72,12 @@ For negative curvature, take one explicit step
 \deqn{r^{(t+1)}=r^{(t)}-\eta\,g^{(t)}/h^{(t)}.}
 If curvature is nonnegative, propose an ascent step of length
 \eqn{\max(1,|r^{(t)}|)} in the score direction instead. Bound the proposal
-between 1e-8 and max_size and halve its displacement until Q does not decrease.
+between \eqn{10^{-8}} and \code{max_size} and halve its displacement until \eqn{Q} does not decrease.
 This is one generalized EM step, with no inner root or convergence loop.
 For counts up to 128, reciprocal sums evaluate the exact digamma/trigamma
 differences with less cancellation. Fixed size needs only the mean update.
-If all weighted counts are zero, mean=0 and size is unidentified, so retain
-its previous value. A Poisson-like optimum may reach max_size.
+If all weighted counts are zero, \eqn{\mu=0} and size is unidentified, so retain
+its previous value. A Poisson-like optimum may reach \code{max_size}.
 Parameter keys: \code{mean}, \code{size}.
 }
 
@@ -66,8 +96,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

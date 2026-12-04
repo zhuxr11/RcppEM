@@ -1,4 +1,4 @@
-// [[Rcpp::depends(RcppEM, RcppArmadillo)]]
+// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]
 // [[Rcpp::plugins(cpp17)]]
 #include <RcppEM.h>
 

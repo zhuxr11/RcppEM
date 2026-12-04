@@ -6,12 +6,16 @@
 \alias{Rcpp_MviGaussian-class}
 \title{Independent-feature multivariate Gaussian components}
 \usage{
-mvi_gaussian(min_eigenvalue = 1e-06)
+mvi_gaussian(min_eigenvalue = 1e-06, prec_penalty = 0)
 }
 \arguments{
 \item{min_eigenvalue}{Nonnegative lower bound on each feature variance.
 The default is 1e-6. Zero requests unconstrained variance estimation;
 zero fitted variances then cause an error.}
+
+\item{prec_penalty}{Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
+Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
+the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
 An Rcpp module object with a read-only min_eigenvalue property
@@ -51,10 +55,10 @@ Its sign changes from positive to negative at \eqn{A_{jk}/n_k}.
 With the fixed constraint \eqn{v_{jk}\ge\epsilon}, this yields
 \deqn{v_{jk}^{\mathrm{new}}=\max\left(\epsilon,
 \frac{\sum_iq_{ik}(x_{ij}-\mu_{jk}^{\mathrm{new}})^2}{n_k}\right).}
-The variance denominator is the effective weight n_k. The constraint
+The variance denominator is the effective weight \eqn{n_k}. The constraint
 applies directly to feature variances; full-covariance eigenvalue clipping
 followed by removing off-diagonal entries would solve a different problem.
-If n_k=0, the previous parameters are retained.
+If \eqn{n_k=0}, unpenalized parameters retain their previous values.
 }
 
 \section{Initialization and parameter representation}{
@@ -69,6 +73,27 @@ exactly zero off-diagonal entries and satisfy the variance bound.
 Density evaluation sums scalar C++ \code{R::dnorm(x, mean, sd, true)} calls,
 using standard deviations (the square roots of variances) and log densities.
 This family can share one mixture with \link{MvGaussian} components.
+}
+
+\section{Conjugate Gamma penalty}{
+
+Let \eqn{q_i=w_i r_{ik}} and \eqn{W=\sum_i q_i}. The sampling density is
+unchanged. The unpenalized update formulas above apply when \eqn{r=0};
+for \eqn{r>0}, add
+\eqn{P(\theta)=r(\log\theta-\theta)} once per component-feature.
+Each feature precision \eqn{\theta_j=1/v_j} has its own Gamma prior.
+After the weighted mean update (or using a fixed mean), put
+\eqn{D_j=\sum_iq_i(x_{ij}-\mu_j^{\mathrm{new}})^2}.
+The conditional kernel is
+\eqn{(W/2+r)\log\theta_j-(D_j/2+r)\theta_j}, giving
+\deqn{v_j^{\mathrm{new}}=\max(v_{\min},(D_j+2r)/(W+2r)).}
+The covariance remains diagonal. This option is specific to MviGaussian;
+full MvGaussian covariance would require a different prior family.
+With no effective observations, a free penalized parameter takes its constrained
+prior mode; other unidentified parameters retain their previous values.
+\code{\link[=fixed]{fixed()}} leaves held values unchanged. No Jacobian is added when evaluating
+this prior through the stored scale or variance: MAP is defined in the named
+rate, precision, or shape parameterization.
 }
 
 \examples{

@@ -24,15 +24,16 @@ capture_hook_warnings <- function(expr) {
   list(value = value, warnings = messages)
 }
 
-run_warning_fit <- function(x, distribution, key, cube = FALSE) {
-  fit_em(matrix(x, ncol = 1), distribution,
+run_warning_fit <- function(x, distribution, key, cube = FALSE, N = NULL) {
+  fit_em(matrix(x, ncol = 1), distribution, N = N,
          hooks = hook_warning_fixture$warning_shift_hooks(key, cube = cube),
          control = list(max_iterations = 3, tolerance = 0))
 }
 
 test_that("data-only distributions warn once and name their own family", {
   cases <- list(
-    list(mvi_binomial(), "probability", c(0, 1, 1), "MviBinomial"),
+    list(mvi_binomial(), "probability", c(0, 1, 1), "MviBinomial", 1),
+    list(mvi_bernoulli(), "probability", c(0, 1, 1), "MviBernoulli"),
     list(mv_gaussian(), "mean", c(1, 2, 4), "MvGaussian"),
     list(mvi_gaussian(), "mean", c(1, 2, 4), "MviGaussian"),
     list(mvi_poisson(), "lambda", c(1, 2, 4), "MviPoisson"),
@@ -45,11 +46,12 @@ test_that("data-only distributions warn once and name their own family", {
     list(mvi_negative_binomial(size = 2), "mean", c(1, 2, 4), "MviNegativeBinomial")
   )
   for (case in cases) {
-    observed <- capture_hook_warnings(run_warning_fit(case[[3]], case[[1]], case[[2]]))
+    N <- if (length(case) > 4) case[[5]] else NULL
+    observed <- capture_hook_warnings(run_warning_fit(case[[3]], case[[1]], case[[2]], N = N))
     expect_length(observed$warnings, 1)
     expect_match(observed$warnings, paste0(case[[4]], " (component 1)"), fixed = TRUE)
     expect_match(observed$warnings, "does not use old parameter values", fixed = TRUE)
-    reference <- fit_em(matrix(case[[3]], ncol = 1), case[[1]],
+    reference <- fit_em(matrix(case[[3]], ncol = 1), case[[1]], N = N,
                         control = list(max_iterations = 3, tolerance = 0))
     expect_equal(observed$value$parameters, reference$parameters)
   }

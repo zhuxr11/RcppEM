@@ -18,9 +18,12 @@ public:
             const arma::vec&, arma::uword, Parameters&, const Parameters&) const {
         throw std::invalid_argument(this->name() + " requires an override of update_free_feature() for partial fixed parameters.");
     }
+    // A zero-weight component can still have an identified prior mode.
+    virtual void update_empty_parameters(const Data<arma::Mat<Scalar>>&,
+            Parameters&, const Parameters&) const {}
     virtual void update_free_parameters(const Data<arma::Mat<Scalar>>& data,
             const arma::vec& q, Parameters& p, const Parameters& held) const override {
-        if (arma::accu(q) == 0) return;
+        if (arma::accu(q) == 0) { update_empty_parameters(data, p, held); return; }
         for (arma::uword i = 0; i < q.n_elem; ++i)
             require(q[i] == 0 || row_supported(data, i), this->name() + " received positive responsibility outside its support.");
         for (arma::uword j = 0; j < data.x.n_cols; ++j)
@@ -72,7 +75,7 @@ public:
     }
     virtual void update_parameters(const Data<arma::Mat<Scalar>>& data,
                                    const arma::vec& q, Parameters& parameters) const override {
-        if (arma::accu(q) == 0) return;
+        if (arma::accu(q) == 0) { update_empty_parameters(data, parameters, {}); return; }
         for (arma::uword i = 0; i < data.x.n_rows; ++i)
             require(q[i] == 0 || row_supported(data, i),
                     this->name() + " cannot give positive responsibility to an observation outside its support.");
@@ -107,11 +110,22 @@ public:
 
 template<class Scalar = std::int64_t>
 class MviPoisson : public IndependentMatrix<Scalar> {
+    detail::GammaPenalty conjugate_prior_;
 public:
+    explicit MviPoisson(double rate_penalty = 0) : conjugate_prior_(rate_penalty) {}
+    virtual double rate_penalty() const { return conjugate_prior_.strength(); }
+    virtual double log_penalty(const Parameters& p) const override {
+        return conjugate_prior_.value(matrix_parameter(p, "lambda"), 1);
+    }
+    virtual void update_empty_parameters(const Data<arma::Mat<Scalar>>&,
+            Parameters& p, const Parameters& held) const override {
+        if (rate_penalty() > 0 && !held.count("lambda"))
+            std::get<arma::mat>(p["lambda"]).fill(1.0);
+    }
     virtual std::string name() const override { return "MviPoisson"; }
     virtual bool uses_previous_parameters(const Data<arma::Mat<Scalar>>&,
             const arma::Col<double>& q) const override {
-        return arma::accu(q) == 0;
+        return arma::accu(q) == 0 && rate_penalty() == 0;
     }
     virtual std::string measure() const override { return "counting"; }
     virtual bool supported(double x) const override { return x >= 0 && std::floor(x) == x; }
@@ -120,28 +134,39 @@ public:
         return {{"lambda", detail::column(d.x.n_cols, 1)}};
     }
     virtual void validate_feature(const Parameters& p, arma::uword j) const override {
-        require(matrix_parameter(p, "lambda")[j] >= 0, "Poisson lambda must be nonnegative.");
+        require(matrix_parameter(p, "lambda")[j] >= 0 && (rate_penalty() == 0 || matrix_parameter(p, "lambda")[j] > 0),
+                "Poisson lambda must be nonnegative, and positive when rate_penalty is positive.");
     }
     virtual double scalar_log_density(double x, const Parameters& p, arma::uword j) const override {
         return R::dpois(x, matrix_parameter(p, "lambda")[j], true);
     }
     virtual void update_feature(const Data<arma::Mat<Scalar>>& d, const arma::vec& q,
                                arma::uword j, Parameters& p) const override {
-        std::get<arma::mat>(p["lambda"])[j] = detail::weighted_mean(d.x, j, q);
+        std::get<arma::mat>(p["lambda"])[j] = conjugate_prior_.mode(arma::accu(q), detail::weighted_mean(d.x, j, q), 1);
     }
 };
 
 template<class Scalar = double>
 class MviExponential : public IndependentMatrix<Scalar> {
+    detail::GammaPenalty conjugate_prior_;
     double min_scale_;
 public:
-    explicit MviExponential(double min_scale = 1e-8)
-        : min_scale_(detail::positive_bound(min_scale, "min_scale")) {}
+    explicit MviExponential(double min_scale = 1e-8, double rate_penalty = 0)
+        : conjugate_prior_(rate_penalty), min_scale_(detail::positive_bound(min_scale, "min_scale")) {}
     virtual double min_scale() const { return min_scale_; }
+    virtual double rate_penalty() const { return conjugate_prior_.strength(); }
+    virtual double log_penalty(const Parameters& p) const override {
+        return conjugate_prior_.value(matrix_parameter(p, "scale"), -1);
+    }
+    virtual void update_empty_parameters(const Data<arma::Mat<Scalar>>&,
+            Parameters& p, const Parameters& held) const override {
+        if (rate_penalty() > 0 && !held.count("scale"))
+            std::get<arma::mat>(p["scale"]).fill(std::max(1.0, min_scale_));
+    }
     virtual std::string name() const override { return "MviExponential"; }
     virtual bool uses_previous_parameters(const Data<arma::Mat<Scalar>>&,
             const arma::Col<double>& q) const override {
-        return arma::accu(q) == 0;
+        return arma::accu(q) == 0 && rate_penalty() == 0;
     }
     virtual bool supported(double x) const override { return x >= 0; }
     virtual std::vector<std::string> parameter_names() const override { return {"scale"}; }
@@ -156,17 +181,27 @@ public:
     }
     virtual void update_feature(const Data<arma::Mat<Scalar>>& d, const arma::vec& q,
                                arma::uword j, Parameters& p) const override {
-        std::get<arma::mat>(p["scale"])[j] = std::max(min_scale_, detail::weighted_mean(d.x, j, q));
+        std::get<arma::mat>(p["scale"])[j] = std::max(min_scale_, conjugate_prior_.mode(arma::accu(q), detail::weighted_mean(d.x, j, q), 1));
     }
 };
 
 template<class Scalar = double>
 class MviLogNormal : public IndependentMatrix<Scalar> {
+    detail::GammaPenalty conjugate_prior_;
     double min_variance_;
 public:
-    explicit MviLogNormal(double min_variance = 1e-6)
-        : min_variance_(detail::positive_bound(min_variance, "min_variance")) {}
+    explicit MviLogNormal(double min_variance = 1e-6, double prec_penalty = 0)
+        : conjugate_prior_(prec_penalty, "prec_penalty"), min_variance_(detail::positive_bound(min_variance, "min_variance")) {}
     virtual double min_variance() const { return min_variance_; }
+    virtual double prec_penalty() const { return conjugate_prior_.strength(); }
+    virtual double log_penalty(const Parameters& p) const override {
+        return conjugate_prior_.value(matrix_parameter(p, "varlog"), -1);
+    }
+    virtual void update_empty_parameters(const Data<arma::Mat<Scalar>>&,
+            Parameters& p, const Parameters& held) const override {
+        if (prec_penalty() > 0 && !held.count("varlog"))
+            std::get<arma::mat>(p["varlog"]).fill(std::max(1.0, min_variance_));
+    }
     virtual std::string name() const override { return "MviLogNormal"; }
     virtual bool uses_previous_parameters(const Data<arma::Mat<Scalar>>&,
             const arma::Col<double>& q) const override {
@@ -196,7 +231,7 @@ public:
             const double delta = std::log(x) - mu; return delta * delta;
         });
         std::get<arma::mat>(p["meanlog"])[j] = mu;
-        if (!held.count("varlog")) std::get<arma::mat>(p["varlog"])[j] = std::max(min_variance_, variance);
+        if (!held.count("varlog")) std::get<arma::mat>(p["varlog"])[j] = std::max(min_variance_, conjugate_prior_.mode(arma::accu(q), variance / 2, 0.5));
     }
     virtual arma::mat clustering_data(const Data<arma::Mat<Scalar>>& d) const override {
         arma::mat x = arma::conv_to<arma::mat>::from(d.x);
@@ -282,12 +317,13 @@ public:
 
 template<class Scalar = double>
 class MviBeta : public IndependentMatrix<Scalar> {
-    double max_concentration_;
+    double max_conc_;
 public:
-    explicit MviBeta(double max_concentration = 1e6) : max_concentration_(max_concentration) {
-        detail::check_upper(max_concentration, "max_concentration");
+    explicit MviBeta(double max_conc = 1e6)
+        : max_conc_(max_conc) {
+        detail::check_upper(max_conc, "max_conc");
     }
-    virtual double max_concentration() const { return max_concentration_; }
+    virtual double max_conc() const { return max_conc_; }
     virtual std::string name() const override { return "MviBeta"; }
     virtual bool supported(double x) const override { return x > 0 && x < 1; }
     virtual void prepare_fixed_parameters(const Data<arma::Mat<Scalar>>& d,
@@ -297,20 +333,20 @@ public:
         const char* free_name = first_fixed ? "shape2" : "shape1";
         for (arma::uword j = 0; j < d.x.n_cols; ++j) {
             const double constant = matrix_parameter(p, first_fixed ? "shape1" : "shape2")[j];
-            require(constant > 0 && constant < max_concentration_, "Fixed Beta shape leaves no positive concentration for the free shape.");
+            require(constant > 0 && constant < max_conc_, "Fixed Beta shape leaves no positive concentration for the free shape.");
             double& free = std::get<arma::mat>(p[free_name])[j];
-            free = std::min(free, (max_concentration_ - constant) / 2);
+            free = std::min(free, (max_conc_ - constant) / 2);
         }
     }
     virtual std::vector<std::string> parameter_names() const override { return {"shape1", "shape2"}; }
     virtual Parameters initial_parameters(const Data<arma::Mat<Scalar>>& d) const override {
-        return {{"shape1", detail::column(d.x.n_cols, std::min(1.0, max_concentration_ / 2))},
-                {"shape2", detail::column(d.x.n_cols, std::min(1.0, max_concentration_ / 2))}};
+        return {{"shape1", detail::column(d.x.n_cols, std::min(1.0, max_conc_ / 2))},
+                {"shape2", detail::column(d.x.n_cols, std::min(1.0, max_conc_ / 2))}};
     }
     virtual void validate_feature(const Parameters& p, arma::uword j) const override {
         const double a = matrix_parameter(p, "shape1")[j], b = matrix_parameter(p, "shape2")[j];
-        require(a > 0 && b > 0 && a + b <= max_concentration_ * (1 + 1e-8),
-                "Beta shapes must be positive and their sum must not exceed max_concentration.");
+        require(a > 0 && b > 0 && a + b <= max_conc_ * (1 + 1e-8),
+                "Beta shapes must be positive and their sum must not exceed max_conc.");
     }
     virtual double scalar_log_density(double x, const Parameters& p, arma::uword j) const override {
         return R::dbeta(x, matrix_parameter(p, "shape1")[j], matrix_parameter(p, "shape2")[j], true);
@@ -327,17 +363,17 @@ public:
             const bool first_fixed = held.count("shape1");
             const char* free_name = first_fixed ? "shape2" : "shape1";
             const double constant = matrix_parameter(p, first_fixed ? "shape1" : "shape2")[j];
-            const double upper = max_concentration_ - constant;
+            const double upper = max_conc_ - constant;
             const double mean_log = logs[first_fixed ? 1 : 0];
             std::get<arma::mat>(p[free_name])[j] = detail::newton_maximize(
                 matrix_parameter(p, free_name)[j], std::numeric_limits<double>::denorm_min(), upper,
-                [&](double free) { return arma::vec{
+                [&](double free) { return arma::vec(arma::vec{
                     R::lgammafn(free + constant) - R::lgammafn(free) + (free - 1) * mean_log,
                     R::digamma(free + constant) - R::digamma(free) + mean_log,
-                    R::trigamma(free + constant) - R::trigamma(free)}; });
+                    R::trigamma(free + constant) - R::trigamma(free)}); });
             return;
         }
-        const arma::vec shapes = detail::dirichlet_estimate(logs, max_concentration_, arma::vec{matrix_parameter(p, "shape1")[j], matrix_parameter(p, "shape2")[j]});
+        const arma::vec shapes = detail::dirichlet_estimate(logs, max_conc_, arma::vec{matrix_parameter(p, "shape1")[j], matrix_parameter(p, "shape2")[j]});
         std::get<arma::mat>(p["shape1"])[j] = shapes[0];
         std::get<arma::mat>(p["shape2"])[j] = shapes[1];
     }

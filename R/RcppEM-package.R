@@ -7,7 +7,10 @@
 #'
 #' @useDynLib RcppEM, .registration = TRUE
 #' @importFrom Rcpp evalCpp
+#' @importFrom extraDistr dlaplace
 #' @rawNamespace export(MviBinomial, MvGaussian, MviGaussian, ArmadilloKMeans, MviPoisson, MviExponential, MviLogNormal, MviUniform, MviBeta, MviGamma, MviChiSquared, MviWeibull, MviNegativeBinomial, MviGeometric, MviStudentT, MviCauchy, MviLogistic, MviDirichlet, MviMultinomial)
+#' @rawNamespace export(MviBernoulli, MviLaplace, MviHalfNormal, MviHalfT, MviHalfCauchy, MviRayleigh, MviWald, MviPareto, MviPower, MviGumbel, MviKumaraswamy, MviInverseGamma, MviInverseChiSquared, MviFrechet, MviBetaPrime)
+#' @rawNamespace export(MviBetaBinomial, MviDirichletMultinomial)
 #' @keywords internal
 "_PACKAGE"
 

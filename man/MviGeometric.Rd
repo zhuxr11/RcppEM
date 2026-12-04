@@ -6,7 +6,11 @@
 \alias{Rcpp_MviGeometric-class}
 \title{Independent-feature geometric components}
 \usage{
-mvi_geometric()
+mvi_geometric(prob_penalty = 0)
+}
+\arguments{
+\item{prob_penalty}{Nonnegative symmetric \eqn{\mathrm{Beta}(c+1,c+1)} coefficient \eqn{c}
+on success probability. Zero retains maximum likelihood.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -14,13 +18,24 @@ A reusable concrete Rcpp module component with a pointer() method.
 \description{
 Counts are failures before the first success, matching R's dgeom.
 }
+\section{Probability penalty}{
+
+Write \eqn{W=\sum_i q_i}, \eqn{S=\sum_i q_i x_i}, and let \eqn{c} be \code{prob_penalty}. Adding
+\eqn{c[\log p+\log(1-p)]} gives
+\deqn{p^{\mathrm{new}}=\frac{W+c}{W+S+2c},\qquad
+\mu^{\mathrm{new}}=\frac{S+c}{W+c}.}
+Positive \eqn{c} keeps \eqn{p} interior, including all-zero observations; \eqn{W=0} gives
+the prior mode \eqn{p=1/2}. Fixed mean remains unchanged.
+See \link{RcppEM-penalties} for objective and weight conventions.
+}
+
 \section{PMF and update}{
 
 \deqn{f(x;p)=p(1-p)^x,\quad x=0,1,\ldots.}
 \eqn{Q/W=\log p+\langle X\rangle\log(1-p)}; setting
 \eqn{1/p-\langle X\rangle/(1-p)=0} gives
-\deqn{\mu^{new}=\langle X\rangle,\qquad p^{new}=1/(1+\mu^{new}).}
-MviGeometric inherits MviNegativeBinomial with fixed size=1.
+\deqn{\mu^{\mathrm{new}}=\langle X\rangle,\qquad p^{\mathrm{new}}=1/(1+\mu^{\mathrm{new}}).}
+MviGeometric inherits MviNegativeBinomial with fixed \code{size = 1}.
 Stored parameter keys are \code{mean} and \code{size} (equal to one).
 }
 
@@ -39,8 +54,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

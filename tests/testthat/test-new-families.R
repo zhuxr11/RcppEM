@@ -71,7 +71,7 @@ test_that("numerical M-steps maximize weighted likelihoods", {
 
 test_that("constraints handle constant data and active scale floors", {
   x <- rep(.4,4)
-  beta <- fit_single(x,mvi_beta(max_concentration=50))$parameters[[1]]
+  beta <- fit_single(x,mvi_beta(max_conc=50))$parameters[[1]]
   expect_equal(drop(beta$shape1+beta$shape2),50)
   # At a fixed total concentration the remaining beta score must vanish.
   a <- drop(beta$shape1); b <- drop(beta$shape2)
@@ -114,7 +114,7 @@ test_that("support restrictions work with heterogeneous continuous components", 
   expect_error(fit_single(c(0,1),mvi_beta()),"zero|impossible|density|support")
   expect_error(fit_single(c(.5,1),mvi_poisson()),"integer")
   expect_error(fit_single(c(1,2),mvi_gamma(shape=c(1,2))),"per feature")
-  expect_error(mvi_beta(max_concentration=0),"\\[1, 1e10\\]")
+  expect_error(mvi_beta(max_conc=0),"\\[1, 1e10\\]")
 })
 
 test_that("weighted fitting equals integer replication for numerical families", {

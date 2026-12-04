@@ -1,6 +1,6 @@
 #' Independent-feature Dirichlet components on simplex-valued data
 #'
-#' @param max_concentration Upper bound on the sum of concentrations per feature.
+#' @param max_conc Upper bound on the sum of concentrations per feature.
 #' @section Data and PDF:
 #' Supply an array with dimensions observations, coordinates, features, in that
 #' order. A matrix (two-dimensional array) holds observation rows and coordinate
@@ -33,10 +33,10 @@
 #' RcppEM does not reimplement them. If the full step exceeds the concentration
 #' cap, the equality-constrained Newton correction is
 #' \deqn{b^{(t)}=
-#' \frac{A_{max}-A^{(t)}+\sum_c g_c^{(t)}/d_c^{(t)}}
+#' \frac{A_{\max}-A^{(t)}+\sum_c g_c^{(t)}/d_c^{(t)}}
 #' {\sum_c1/d_c^{(t)}}.}
-#' Starting from eta=1 (or the largest positive-feasible fraction), halve eta
-#' until concentrations remain positive, their sum satisfies the cap, and Q
+#' Starting from \eqn{\eta=1} (or the largest positive-feasible fraction), halve \eqn{\eta}
+#' until concentrations remain positive, their sum satisfies the cap, and \eqn{Q}
 #' does not decrease beyond rounding tolerance. Exactly ONE joint vector step
 #' is taken per outer EM iteration from the previous concentrations.
 #' No inner convergence loop is run. If no acceptable step is found, retain the
@@ -71,9 +71,14 @@
 #' fit <- fit_em(x, mvi_dirichlet(), K = 1)
 #' fit$parameters[[1]]$concentration
 #' @export
-mvi_dirichlet <- function(max_concentration = 1e6) methods::new(MviDirichlet, max_concentration)
+mvi_dirichlet <- function(max_conc = 1e6) {
+  methods::new(MviDirichlet, max_conc)
+}
 
 #' Independent-feature multinomial components on category-count data
+#'
+#' @param prob_penalty Nonnegative symmetric Dirichlet log-prior coefficient.
+#'   Zero gives maximum likelihood; positive \eqn{r} uses concentrations \eqn{r+1}.
 #'
 #' @section Data and PMF:
 #' Supply an array with dimensions observations, categories, features. A matrix
@@ -81,21 +86,30 @@ mvi_dirichlet <- function(max_concentration = 1e6) methods::new(MviDirichlet, ma
 #' feature; conversion to a one-feature array emits a message.
 #' In C++ use \code{arma::Cube<std::int64_t>} or \code{arma::Cube<double>}.
 #' Counts and their per-observation-feature totals must be nonnegative integers
-#' no larger than 2^53 - 1. The total \eqn{N_i=\sum_c x_{ic}} is conditioned on
+#' no larger than \eqn{2^{53}-1}. The total \eqn{N_i=\sum_c x_{ic}} is conditioned on
 #' and inferred from data; the separate N argument is not accepted.
 #' For category probabilities \eqn{p_c\ge0}, \eqn{\sum_c p_c=1},
 #' \deqn{f(x_i;p,N_i)=\frac{N_i!}{\prod_c x_{ic}!}\prod_c p_c^{x_{ic}}.}
 #' The multivariate-feature model multiplies these PMFs over features.
 #' Evaluation uses sequential conditional binomials via \code{R::dbinom},
-#' retaining the full normalizing constant. Total=1 is categorical.
+#' retaining the full normalizing constant. A total of one is categorical.
 #'
 #' @section Parameter derivation:
 #' Define \eqn{C_c=\sum_iq_i x_{ic}}. The parameter-dependent objective is
 #' \eqn{\sum_c C_c\log p_c}. A Lagrange multiplier for \eqn{\sum_c p_c=1}
 #' gives \eqn{C_c/p_c=\lambda}, and summing gives
 #' \eqn{\lambda=\sum_iq_iN_i}. Therefore
-#' \deqn{p_c^{new}=\frac{\sum_iq_i x_{ic}}{\sum_iq_i N_i}.}
-#' If the denominator is zero, retain the previous probability vector.
+#' \deqn{p_c^{\mathrm{new}}=\frac{\sum_iq_i x_{ic}}{\sum_iq_i N_i}.}
+#' With \eqn{r} equal to \code{prob_penalty}, add the Dirichlet log-prior term
+#' \deqn{P(p)=r\sum_{c=1}^d\log p_c.}
+#' The same Lagrange-multiplier argument gives
+#' \deqn{p_c^{\mathrm{new}}=\frac{C_c+r}{\sum_v C_v+dr}.}
+#' Positive \eqn{r} makes every probability interior, even for unseen categories.
+#' With no effective trials it returns the uniform prior mode. If both
+#' effective trials and penalty are zero, retain the previous vector.
+#' This is MAP under \eqn{\mathrm{Dirichlet}(r+1,\ldots,r+1)}, not a posterior-mean convention.
+#' The penalty enters the reported objective once per component-feature;
+#' see [RcppEM-penalties].
 #' The parameter \code{probability} is a categories-by-features matrix.
 #' This differs from MviBinomial, which models separate independent trials
 #' for each scalar feature rather than mutually exclusive categories.
@@ -118,4 +132,4 @@ mvi_dirichlet <- function(max_concentration = 1e6) methods::new(MviDirichlet, ma
 #' x <- array(c(3, 1, 2, 4, 1, 0), dim = c(2, 3, 1))
 #' fit_em(x, mvi_multinomial())$parameters
 #' @export
-mvi_multinomial <- function() methods::new(MviMultinomial)
+mvi_multinomial <- function(prob_penalty = 0) methods::new(MviMultinomial, prob_penalty)

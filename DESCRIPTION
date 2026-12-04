@@ -9,13 +9,15 @@ Authors@R: c(
       role = c("aut", "cre")
     )
   )
-Description: Estimates finite mixture models using weighted expectation-maximization with extensible C++ component classes and in-place hooks. Provides binomial, Gaussian, Poisson, exponential, geometric, negative-binomial, lognormal, uniform, beta, gamma, chi-squared, Weibull, Student t, Cauchy, logistic, Dirichlet and multinomial components. Supports component-specific constraints, sample weights, clustering with fallback initialization, mixed-family models, independent fitting over lists, and public templated matrix and cube interfaces using 'Rcpp' and 'RcppArmadillo'.
+Description: Estimates finite mixture models using weighted expectation-maximization with extensible C++ component classes and in-place hooks. Provides binomial, Gaussian, Poisson, exponential, geometric, negative-binomial, lognormal, uniform, beta, gamma, chi-squared, Weibull, Student t, Cauchy, logistic, Dirichlet, multinomial, beta-binomial and Dirichlet-multinomial components, together with additional continuous families from 'extraDistr'. Supports component-specific constraints and optional conjugate-prior penalties, sample weights, clustering with fallback initialization, mixed-family models, independent fitting over lists, and public templated matrix and cube interfaces using 'Rcpp' and 'RcppArmadillo'.
 License: GPL (>= 2)
 Encoding: UTF-8
 Imports: 
+    extraDistr (>= 1.10.0.5),
     methods,
     Rcpp
 LinkingTo: 
+    extraDistr (>= 1.10.0.5),
     Rcpp,
     RcppArmadillo
 Suggests: 

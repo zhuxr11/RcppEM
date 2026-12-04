@@ -6,10 +6,14 @@
 \alias{Rcpp_MviLogNormal-class}
 \title{Independent-feature lognormal components}
 \usage{
-mvi_lognormal(min_variance = 1e-06)
+mvi_lognormal(min_variance = 1e-06, prec_penalty = 0)
 }
 \arguments{
 \item{min_variance}{Positive lower bound on the variance of log observations.}
+
+\item{prec_penalty}{Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
+Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
+the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -23,10 +27,28 @@ Independent-feature lognormal components
 \exp[-(\log x-\mu)^2/(2v)],\quad x>0.}
 The Jacobian term \eqn{-\log x} is parameter-independent. Differentiating
 the Gaussian objective for log observations gives
-\deqn{\mu^{new}=\langle\log X\rangle,\qquad
-v^{new}=\max(v_{min},\langle(\log X-\mu^{new})^2\rangle).}
+\deqn{\mu^{\mathrm{new}}=\langle\log X\rangle,\qquad
+v^{\mathrm{new}}=\max(v_{\min},\langle(\log X-\mu^{\mathrm{new}})^2\rangle).}
 Parameter keys are \code{meanlog} and \code{varlog}. Clustering uses log
 observations for positive cells (zero for unsupported cells).
+}
+
+\section{Conjugate Gamma penalty}{
+
+Let \eqn{q_i=w_i r_{ik}} and \eqn{W=\sum_i q_i}. The sampling density is
+unchanged. The unpenalized update formulas above apply when \eqn{r=0};
+for \eqn{r>0}, add
+\eqn{P(\theta)=r(\log\theta-\theta)} once per component-feature.
+The prior acts on log-scale precision \eqn{\theta=1/v}, not on \code{meanlog}.
+First estimate the weighted mean of log observations, or retain its fixed value.
+Put \eqn{D=\sum_i q_i(\log x_i-\mu^{\mathrm{new}})^2}. Then
+\eqn{Q+P=(W/2+r)\log\theta-(D/2+r)\theta+C}, so
+\deqn{v^{\mathrm{new}}=\max(v_{\min},(D+2r)/(W+2r)).}
+With no effective observations, a free penalized parameter takes its constrained
+prior mode; other unidentified parameters retain their previous values.
+\code{\link[=fixed]{fixed()}} leaves held values unchanged. No Jacobian is added when evaluating
+this prior through the stored scale or variance: MAP is defined in the named
+rate, precision, or shape parameterization.
 }
 
 \section{Data and initialization}{
@@ -44,8 +66,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

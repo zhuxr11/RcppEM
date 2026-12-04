@@ -29,7 +29,10 @@ inline double newton_maximize(double current, double lower, double upper, const 
         double fraction = 1, candidate = current;
         bool accepted = false;
         for (int backtrack = 0; backtrack < 60; ++backtrack) {
-            candidate = current + fraction * (target - current);
+            // At a bound, subtracting and adding current can erase a tiny
+            // positive target. Preserve the target and clamp rounded proposals.
+            candidate = fraction == 1 ? target : current + fraction * (target - current);
+            candidate = std::max(lower, std::min(upper, candidate));
             const double value = evaluate(candidate)[0];
             if (std::isfinite(value) && value >= old[0] - 1e-12 * std::max(1.0, std::abs(old[0]))) {
                 accepted = true; break;

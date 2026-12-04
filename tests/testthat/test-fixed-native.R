@@ -35,3 +35,24 @@ test_that("warnings reflect only the remaining free update", {
   expect_silent(fit_em(matrix(c(1,2,4), ncol=1), fixed(mvi_gamma(), scale=2),
     hooks=fixed_native$fixed_edit_hook(1, "shape")))
 })
+test_that("extraDistr headers support typed data, fixed blocks and blind initialization", {
+  out <- fixed_native$extra_native_checks()
+  x <- c(.2,.5,1,3); w <- c(1,2,0,1)
+  expect_equal(out$median[1],.5)
+  expect_equal(out$scale[1],weighted.mean(abs(x-.5),w))
+  expect_equal(out$fixed_scale[1],weighted.mean(x,w))
+  expect_equal(out$typed_scale[1],sqrt(weighted.mean(x^2,w)),tolerance=1e-7)
+  expect_true(out$empty_preserved)
+  expect_true(out$repeatable_blind)
+  expect_true(out$conditional_ignores_old)
+})
+
+test_that("Bernoulli headers support integer data, penalty and explicit trial validation", {
+  out <- fixed_native$bernoulli_native_checks()
+  expect_equal(out$probability[1], 5.5 / 7)
+  expect_equal(drop(out$log_density), extraDistr::dbern(c(0,1,1), 5.5 / 7, log = TRUE))
+  expect_equal(out$fixed_likelihood, sum(c(1,2,3) * extraDistr::dbern(c(0,1,1), .25, log = TRUE)))
+  expect_true(out$missing_trials_rejected)
+  expect_true(out$empty_preserved)
+  expect_true(out$repeatable_blind)
+})

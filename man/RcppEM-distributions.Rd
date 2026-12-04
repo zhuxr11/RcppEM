@@ -8,16 +8,21 @@ All Mvi classes multiply feature densities conditional on a mixture component.
 MvGaussian instead estimates a full covariance. See \code{\link[=fit_em]{fit_em()}} for the common
 weighted EM derivation. In the formulas below, suppress component and feature
 indices, write \eqn{q_i=w_i r_{ik}}, \eqn{W=\sum_iq_i}, and
-\eqn{\langle g(X)\rangle=\sum_iq_i g(x_i)/W}. Empty components retain parameters.
+\eqn{\langle g(X)\rangle=\sum_iq_i g(x_i)/W}. Empty components retain
+unpenalized parameters; enabled priors may update free parameters without
+effective observations. See \link{RcppEM-penalties}.
 }
 \section{Families}{
 
 Matrix data: \link{MviBinomial}, \link{MvGaussian}, \link{MviGaussian}, \link{MviPoisson},
 \link{MviExponential}, \link{MviGeometric}, \link{MviNegativeBinomial}, \link{MviLogNormal},
 \link{MviUniform}, \link{MviBeta}, \link{MviGamma}, \link{MviChiSquared}, \link{MviWeibull},
-\link{MviStudentT}, \link{MviCauchy}, and \link{MviLogistic}.
-Three-dimensional data: \link{MviDirichlet} and \link{MviMultinomial}.
-Bernoulli is MviBinomial with N=1; categorical is MviMultinomial with total=1.
+\link{MviStudentT}, \link{MviCauchy}, \link{MviLogistic}, and \link{MviBetaBinomial}.
+Additional continuous families are listed in \link{RcppEM-extraDistr}.
+Three-dimensional data: \link{MviDirichlet}, \link{MviMultinomial}, and
+\link{MviDirichletMultinomial}.
+\link{MviBernoulli} models binary data; \link{MviBinomial} requires explicit N.
+Categorical is MviMultinomial with a total of one.
 }
 
 \section{Explicit updates and numerical estimation}{
@@ -34,8 +39,9 @@ When a bracketed root is needed, the public native C++ functions
 zeroin numerical body and a C++ port of stats::uniroot control flow. They
 call only C++ functions. UnirootOptions exposes interval extension,
 supplied endpoint values, convergence checking, tolerance, maximum
-iterations and trace. Public defaults match R (tolerance eps^0.25,
-max_iterations=1000, extend_int="no", check_convergence=false).
+iterations and trace. Public defaults match R (tolerance \eqn{\epsilon^{1/4}}, where
+\eqn{\epsilon} is machine precision; \code{max_iterations = 1000},
+\code{extend_int = "no"}, and \code{check_convergence = false}).
 Current supplied families do not require this solver for parameter updates.
 It is available for downstream extensions. See \link{RcppEM-uniroot}.
 
@@ -67,8 +73,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 
@@ -87,11 +94,11 @@ family, evaluated using log gamma functions.
 \section{Dependence and covariance}{
 
 Independence here is within a component; mixing components can induce
-marginal dependence. Multinomial and Dirichlet have dependent coordinates
+marginal dependence. Multinomial, Dirichlet and Dirichlet-multinomial have dependent coordinates
 inside each feature and independent features. Their covariance is structured,
 not an arbitrary full matrix. A full-covariance lognormal can be built by a
 multivariate normal on log observations; a multivariate t uses a scatter
-matrix (finite covariance only for df > 2). Cauchy has no finite covariance.
+matrix (finite covariance only when \eqn{\nu>2}). Cauchy has no finite covariance.
 Correlated Poisson, negative-binomial, gamma, exponential, beta, Weibull,
 logistic and uniform models require a specified joint construction, such as
 shared latent variables or a copula. They are not obtained just by adding a

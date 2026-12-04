@@ -39,8 +39,9 @@ NULL means all ones. At least one weight must be positive.}
 \item{N}{For binomial components, nonnegative integer-valued trial counts:
 a scalar shared by all observations and features; a vector with one count
 per feature, shared across observations; or a matrix with the same
-dimensions as data. NULL means all ones (Bernoulli). Broadcasting is
-implemented by MviBinomial. Other supplied families do not accept N.}
+dimensions as data. N is required for MviBinomial and MviBetaBinomial. Use MviBernoulli for
+binary data without N. Broadcasting is implemented by MviBinomial.
+Other supplied families do not accept N.}
 
 \item{initial}{NULL for initialization, or a list with alpha and parameters.
 alpha is a probability vector; parameters is a list of K named parameter
@@ -123,15 +124,15 @@ For \eqn{K\geq 2}, its density on the simplex is
 \deqn{p(\alpha\mid\gamma)=
 \frac{\Gamma(\sum_k\gamma_k)}{\prod_k\Gamma(\gamma_k)}
 \prod_k\alpha_k^{\gamma_k-1}.}
-Given alpha, labels are categorical as above; the indicators remain
+Given \eqn{\alpha}, labels are categorical as above; the indicators remain
 discrete zero-or-one variables. The Dirichlet prior mean is
 \eqn{\gamma_k/\sum_l\gamma_l}. Writing \eqn{\gamma_k=\tau m_k} separates
-a positive prior mean vector m, whose entries sum to one, from concentration
-\eqn{\tau>0}. For K=1 the only mixing proportion is alpha=1.
+a positive prior mean vector \eqn{m}, whose entries sum to one, from concentration
+\eqn{\tau>0}. For \eqn{K=1} the only mixing proportion is \eqn{\alpha=1}.
 
-The current default estimates alpha by maximum likelihood. This gives the
-same maximizer as a uniform Dirichlet prior (all gamma entries equal one),
-but does not integrate over alpha or return its posterior distribution.
+The current default estimates \eqn{\alpha} by maximum likelihood. This gives the
+same maximizer as a uniform Dirichlet prior (all \eqn{\gamma} entries equal one),
+but does not integrate over \eqn{\alpha} or return its posterior distribution.
 A nonuniform Dirichlet prior is an optional C++ hook extension, not a
 built-in fit_em argument. Its MAP update is derived below.
 }
@@ -153,8 +154,8 @@ The unpenalized part can equivalently be written as
 \deqn{\exp(Q_{\mathrm{unpenalized}})=
       \prod_i\prod_k[\alpha_k f_k(x_i;\theta_k)]^{w_i r_{ik}^{(t)}}.}
 This product is the exponentiated expected complete-data log likelihood,
-not the observed-data likelihood. A Dirichlet prior on alpha adds
-\eqn{\sum_k(\gamma_k-1)\log\alpha_k} to Q, up to a constant.
+not the observed-data likelihood. A Dirichlet prior on \eqn{\alpha} adds
+\eqn{\sum_k(\gamma_k-1)\log\alpha_k} to \eqn{Q}, up to a constant.
 Multiplying every sample weight by a constant preserves unpenalized
 estimates, but changes the relative strength of a fixed prior.
 }
@@ -178,7 +179,7 @@ proposed step to preserve feasibility and objective improvement.
 Distribution-specific children implement log densities and these updates;
 see their class documentation for the derivations.
 
-For K >= 2, with a Dirichlet prior on alpha, its part of Q is instead
+For \eqn{K\ge 2}, with a Dirichlet prior on \eqn{\alpha}, its part of \eqn{Q} is instead
 \eqn{\sum_k(n_k+\gamma_k-1)\log\alpha_k}. Setting
 \eqn{(n_k+\gamma_k-1)/\alpha_k-\lambda=0} and enforcing the simplex
 constraint gives the interior MAP update
@@ -189,8 +190,8 @@ coefficients are all nonnegative with a positive sum, zero coefficients
 can instead receive zero mixing proportion at the boundary. A negative
 coefficient makes this objective unbounded as that proportion approaches
 zero, so the formula is not a valid general update for such hyperparameters.
-In the degenerate case where all coefficients are zero, this alpha
-objective is constant. Adding gamma rather than gamma-minus-one to the
+In the degenerate case where all coefficients are zero, this \eqn{\alpha}
+objective is constant. Adding \eqn{\gamma_k} rather than \eqn{\gamma_k-1} to the
 effective counts gives a different update, not this MAP M-step.
 
 To implement the Dirichlet extension, override after_m_step() to update
@@ -202,7 +203,7 @@ respect the chosen prior. See \link{RcppEM-extension}.
 \section{Initialization and numerical behavior}{
 
 Armadillo k-means operates on positive-weight rows. Binomial initialization
-uses X/N, taking N=0 entries as 0.5; Gaussian initialization uses the raw
+uses \eqn{X/N}, taking \eqn{N=0} entries as 0.5; Gaussian initialization uses the raw
 data. Clustering is unweighted; the initial parameter estimation is weighted.
 Random initialization assigns shuffled rows to components. Both use a local
 seeded generator for initial assignments/centers and soften assignments by
@@ -226,7 +227,7 @@ use supplied initialization when that representation is inappropriate.
 
 Likelihoods use log-sum-exp. Full-covariance Gaussian densities use Cholesky
 solves; independent Gaussian densities sum scalar C++ R::dnorm log densities.
-Empty components receive alpha=0; their unpenalized parameters are retained.
+Empty components receive \eqn{\alpha=0}; their unpenalized parameters are retained.
 No unrequested component reseeding occurs. An impossible positive-weight
 observation causes an error. An impossible zero-weight row is ignored in
 the objective and its returned responsibilities are set to alpha.
@@ -253,7 +254,7 @@ the final parameters without invoking the adjustment hook an extra time.
 
 \examples{
 x <- matrix(c(0, 0, 1, 1, 0, 1, 0, 1), ncol = 2)
-fit <- fit_em(x, mvi_binomial(penalty = 0.5), K = 2)
+fit <- fit_em(x, mvi_bernoulli(prob_penalty = 0.5), K = 2)
 fit$alpha
 rowSums(fit$responsibilities)
 }
@@ -268,6 +269,6 @@ Stan Development Team. Stan Functions Reference: Dirichlet distribution.
 \url{https://mc-stan.org/docs/functions-reference/simplex_distributions.html#dirichlet-distribution}.
 }
 \seealso{
-\link{MviBinomial}, \link{MvGaussian}, \link{MviGaussian}, \code{\link[=fit_em_vec]{fit_em_vec()}},
+\link{MviBernoulli}, \link{MviBinomial}, \link{MvGaussian}, \link{MviGaussian}, \code{\link[=fit_em_vec]{fit_em_vec()}},
 \link{RcppEM-extension}
 }

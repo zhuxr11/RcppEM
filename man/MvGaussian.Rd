@@ -52,7 +52,7 @@ setting it to zero yields \eqn{\Sigma_k=T_k/n_k}, the
 maximum-likelihood covariance
 \deqn{S_k=\frac{\sum_iq_{ik}
 (x_i-\mu_k^{\mathrm{new}})(x_i-\mu_k^{\mathrm{new}})^\mathsf{T}}{n_k}.}
-The denominator is n_k, not n_k minus one.
+The denominator is \eqn{n_k}, not \eqn{n_k-1}.
 
 With the fixed constraint \eqn{\Sigma_k\succeq\epsilon I}, diagonalize
 \eqn{S_k=U\operatorname{diag}(s_j)U^\mathsf{T}}. Maximizing the constrained
@@ -60,8 +60,8 @@ objective reduces to minimizing \eqn{\log d_j+s_j/d_j} for
 \eqn{d_j\ge\epsilon}, giving
 \deqn{\Sigma_k^{\mathrm{new}}=
 U\operatorname{diag}(\max(s_j,\epsilon))U^\mathsf{T}.}
-This is an eigenvalue constraint, not addition of a ridge to S_k.
-For n_k=0, the previous mean and covariance are retained.
+This is an eigenvalue constraint, not addition of a ridge to \eqn{S_k}.
+For \eqn{n_k=0}, the previous mean and covariance are retained.
 }
 
 \section{Initialization}{

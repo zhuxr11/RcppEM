@@ -6,7 +6,7 @@
 \alias{Rcpp_MviGamma-class}
 \title{Independent-feature gamma components}
 \usage{
-mvi_gamma(shape = NULL, max_shape = 1e+06, min_scale = 1e-08)
+mvi_gamma(shape = NULL, max_shape = 1e+06, min_scale = 1e-08, rate_penalty = 0)
 }
 \arguments{
 \item{shape}{NULL to estimate shape, or a positive fixed scalar/feature vector.}
@@ -14,6 +14,10 @@ mvi_gamma(shape = NULL, max_shape = 1e+06, min_scale = 1e-08)
 \item{max_shape}{Upper bound on estimated shape.}
 
 \item{min_scale}{Positive lower bound on scale.}
+
+\item{rate_penalty}{Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
+Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
+the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
 A reusable concrete Rcpp module component with a pointer() method.
@@ -28,16 +32,42 @@ With shape a and scale s,
 Let \eqn{m=\langle X\rangle} and \eqn{l=\langle\log X\rangle}. Then
 \eqn{Q/W=(a-1)l-m/s-\log\Gamma(a)-a\log s}. The scale score
 \eqn{m/s^2-a/s} gives the conditional maximizer
-\eqn{s_*(a)=\max(s_{min},m/a)}. Evaluate the profile derivatives at OLD shape:
+\eqn{s_*(a)=\max(s_{\min},m/a)}. Evaluate the profile derivatives at OLD shape:
 \deqn{g^{(t)}=l-\log s_*(a^{(t)})-\psi(a^{(t)}),\qquad
-h^{(t)}=\begin{cases}1/a^{(t)}-\psi_1(a^{(t)}),&m/a^{(t)}\ge s_{min},\\
--\psi_1(a^{(t)}),&m/a^{(t)}<s_{min}.\end{cases}}
+h^{(t)}=\begin{cases}1/a^{(t)}-\psi_1(a^{(t)}),&m/a^{(t)}\ge s_{\min},\\
+-\psi_1(a^{(t)}),&m/a^{(t)}<s_{\min}.\end{cases}}
 Take one bounded, damped Newton step, then use its NEW shape for scale:
 \deqn{a^{(t+1)}=a^{(t)}-\eta\,g^{(t)}/h^{(t)},\qquad
-s^{(t+1)}=\max(s_{min},m/a^{(t+1)}).}
+s^{(t+1)}=\max(s_{\min},m/a^{(t+1)}).}
 Shape proposals respect 1e-8 and max_shape; damping prevents objective
 decrease. There is no inner convergence loop. With fixed shape, only the
 exact scale update is needed. Keys: \code{shape}, \code{scale}.
+}
+
+\section{Conjugate Gamma penalty}{
+
+Let \eqn{q_i=w_i r_{ik}} and \eqn{W=\sum_i q_i}. The sampling density is
+unchanged. The unpenalized update formulas above apply when \eqn{r=0};
+for \eqn{r>0}, add
+\eqn{P(\theta)=r(\log\theta-\theta)} once per component-feature.
+The prior acts on rate \eqn{\theta=1/s}, conditionally on shape \eqn{a}.
+With \eqn{m=\langle X\rangle}, \eqn{l=\langle\log X\rangle} and \eqn{t=r/W},
+the penalized normalized objective is
+\deqn{F(a,s)=(a-1)l-m/s-\log\Gamma(a)-a\log s-t(\log s+1/s).}
+Differentiating in rate gives \eqn{\theta_*=(Wa+r)/(Wm+r)}; thus
+\deqn{s_*(a)=\max(s_{\min},(m+t)/(a+t)).}
+For free scale above its floor, the profile derivatives are
+\deqn{g=l-\log s_*(a)-\psi(a),\qquad h=1/(a+t)-\psi_1(a).}
+With fixed scale or an active scale floor, \eqn{h=-\psi_1(a)} instead.
+Evaluate these at OLD shape, take one bounded damped Newton step against
+\eqn{F}, then update free scale with the accepted NEW shape.
+Fixed shape skips the Newton step. The Gamma prior is conjugate for the rate
+conditional on shape; it is not a conjugate prior for the shape itself.
+With no effective observations, a free penalized parameter takes its constrained
+prior mode; other unidentified parameters retain their previous values.
+\code{\link[=fixed]{fixed()}} leaves held values unchanged. No Jacobian is added when evaluating
+this prior through the stored scale or variance: MAP is defined in the named
+rate, precision, or shape parameterization.
 }
 
 \section{Data and initialization}{
@@ -55,8 +85,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

@@ -39,11 +39,11 @@ public:
 
 template<class Scalar = double>
 class MviDirichlet : public IndependentCube<Scalar> {
-    double max_concentration_;
+    double max_conc_;
 public:
-    explicit MviDirichlet(double max_concentration = 1e6)
-        : max_concentration_(max_concentration) { detail::check_upper(max_concentration, "max_concentration"); }
-    virtual double max_concentration() const { return max_concentration_; }
+    explicit MviDirichlet(double max_conc = 1e6)
+        : max_conc_(max_conc) { detail::check_upper(max_conc, "max_conc"); }
+    virtual double max_conc() const { return max_conc_; }
     virtual std::string name() const override { return "MviDirichlet"; }
     virtual std::string measure() const override { return "simplex"; }
     virtual std::string parameter_key() const override { return "concentration"; }
@@ -62,14 +62,14 @@ public:
     }
     virtual Parameters initial_parameters(const Data<arma::Cube<Scalar>>& d) const override {
         return {{"concentration", arma::mat(d.x.n_cols, d.x.n_slices, arma::fill::value(
-            std::min(1.0, max_concentration_ / d.x.n_cols)))}};
+            std::min(1.0, max_conc_ / d.x.n_cols)))}};
     }
     virtual void validate_parameters(const Data<arma::Cube<Scalar>>& d, const Parameters& p) const override {
         IndependentCube<Scalar>::validate_parameters(d,p);
         const arma::mat& a = matrix_parameter(p,"concentration");
         require(arma::all(arma::vectorise(a) > 0) &&
-                arma::all(arma::sum(a,0) <= max_concentration_ * (1 + 1e-8)),
-                "Dirichlet concentrations must be positive with each feature sum within max_concentration.");
+                arma::all(arma::sum(a,0) <= max_conc_ * (1 + 1e-8)),
+                "Dirichlet concentrations must be positive with each feature sum within max_conc.");
     }
     virtual arma::vec log_density(const Data<arma::Cube<Scalar>>& d, const Parameters& p) const override {
         const arma::mat& a = matrix_parameter(p,"concentration");
@@ -87,23 +87,33 @@ public:
     }
     virtual void update_parameters(const Data<arma::Cube<Scalar>>& d,
                                    const arma::vec& q, Parameters& p) const override {
-        if (arma::accu(q)==0) return;
         arma::mat& a=std::get<arma::mat>(p["concentration"]);
+        const double weight = arma::accu(q);
+        if (weight == 0) return;
         for(arma::uword j=0;j<d.x.n_slices;++j) {
             arma::vec logs(d.x.n_cols);
             for(arma::uword c=0;c<d.x.n_cols;++c)
                 logs[c]=detail::weighted_average(d.x.slice(j),c,q,[](double x){return std::log(x);});
-            a.col(j)=detail::dirichlet_estimate(logs,max_concentration_,a.col(j));
+            a.col(j)=detail::dirichlet_estimate(logs,max_conc_,a.col(j));
         }
     }
 };
 
 template<class Scalar = std::int64_t>
 class MviMultinomial : public IndependentCube<Scalar> {
+    double prob_penalty_;
 public:
+    explicit MviMultinomial(double prob_penalty = 0) : prob_penalty_(prob_penalty) {
+        require(std::isfinite(prob_penalty) && prob_penalty >= 0, "prob_penalty must be finite and nonnegative.");
+    }
+    virtual double prob_penalty() const { return prob_penalty_; }
+    virtual double log_penalty(const Parameters& p) const override {
+        return prob_penalty_ == 0 ? 0 : prob_penalty_ * arma::accu(arma::log(matrix_parameter(p, "probability")));
+    }
     virtual std::string name() const override { return "MviMultinomial"; }
     virtual bool uses_previous_parameters(const Data<arma::Cube<Scalar>>& data,
             const arma::Col<double>& q) const override {
+        if (prob_penalty_ > 0) return false;
         for (arma::uword j = 0; j < data.x.n_slices; ++j) {
             bool informative = false;
             for (arma::uword i = 0; i < data.x.n_rows && !informative; ++i)
@@ -137,6 +147,8 @@ public:
         const arma::mat& a=matrix_parameter(p,"probability");
         require(arma::all(arma::vectorise(a)>=0) && arma::all(arma::abs(arma::sum(a,0)-1)<=1e-8),
                 "Multinomial probabilities must be nonnegative and sum to one in each feature.");
+        if (prob_penalty_ > 0) require(arma::all(arma::vectorise(a) > 0),
+                "A positive multinomial prob_penalty requires strictly positive probabilities.");
     }
     virtual arma::vec log_density(const Data<arma::Cube<Scalar>>& d, const Parameters& p) const override {
         const arma::mat& a=matrix_parameter(p,"probability");
@@ -159,13 +171,17 @@ public:
     }
     virtual void update_parameters(const Data<arma::Cube<Scalar>>& d,
                                    const arma::vec& q, Parameters& p) const override {
-        if(arma::accu(q)==0) return;
         arma::mat& a=std::get<arma::mat>(p["probability"]);
         for(arma::uword j=0;j<d.x.n_slices;++j) {
-            arma::vec counts(d.x.n_cols);
-            for(arma::uword c=0;c<d.x.n_cols;++c) counts[c]=detail::weighted_mean(d.x.slice(j),c,q);
-            double total=arma::accu(counts);
-            if(total>0) a.col(j)=counts/total;
+            std::vector<long double> counts(d.x.n_cols, prob_penalty_);
+            long double total = 0;
+            for(arma::uword c=0;c<d.x.n_cols;++c) {
+                for (arma::uword i=0;i<d.x.n_rows;++i)
+                    counts[c] += static_cast<long double>(q[i]) * d.x(i,c,j);
+                total += counts[c];
+            }
+            if (total > 0) for (arma::uword c=0;c<d.x.n_cols;++c)
+                a(c,j) = static_cast<double>(counts[c] / total);
         }
     }
     virtual arma::mat clustering_data(const Data<arma::Cube<Scalar>>& d) const override {

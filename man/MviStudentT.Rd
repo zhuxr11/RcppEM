@@ -21,23 +21,23 @@ Independent-feature Student t components with fixed degrees of freedom
 }
 \section{PDF}{
 
-With location mu, scale s and fixed degrees of freedom nu,
+With location \eqn{\mu}, scale \eqn{s} and fixed degrees of freedom \eqn{\nu},
 \deqn{f(x;\mu,s,\nu)=\frac{\Gamma((\nu+1)/2)}
 {\Gamma(\nu/2)\sqrt{\nu\pi}s}
 [1+(x-\mu)^2/(\nu s^2)]^{-(\nu+1)/2}.}
 The scale is not the standard deviation; the variance is
-\eqn{s^2\nu/(\nu-2)} only when nu > 2.
+\eqn{s^2\nu/(\nu-2)} only when \eqn{\nu>2}.
 }
 
 \section{Augmented EM update}{
 
-Introduce \eqn{U\sim Gamma(\nu/2,rate=\nu/2)} and
+Introduce \eqn{U\sim\mathrm{Gamma}(\nu/2,\mathrm{rate}=\nu/2)} and
 \eqn{X\mid U\sim N(\mu,s^2/U)}. The conditional expected precision is
-\deqn{u_i=(\nu+1)/[\nu+((x_i-\mu^{old})/s^{old})^2].}
-The augmented objective depending on mu and s is
+\deqn{u_i=(\nu+1)/[\nu+((x_i-\mu^{\mathrm{old}})/s^{\mathrm{old}})^2].}
+The augmented objective depending on \eqn{\mu} and \eqn{s} is
 \eqn{-W\log s-\sum_iq_i u_i(x_i-\mu)^2/(2s^2)}. Its derivatives give
-\deqn{\mu^{new}=\frac{\sum_iq_i u_i x_i}{\sum_iq_i u_i},\qquad
-s^{new}=\max(s_{min},\sqrt{\sum_iq_i u_i(x_i-\mu^{new})^2/W}).}
+\deqn{\mu^{\mathrm{new}}=\frac{\sum_iq_i u_i x_i}{\sum_iq_i u_i},\qquad
+s^{\mathrm{new}}=\max(s_{\min},\sqrt{\sum_iq_i u_i(x_i-\mu^{\mathrm{new}})^2/W}).}
 One such inner EM step is performed per outer iteration, increasing the
 component likelihood; it is not the joint weighted t MLE in a single step.
 Degrees of freedom are not estimated. Parameter keys: \code{location},
@@ -59,8 +59,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 

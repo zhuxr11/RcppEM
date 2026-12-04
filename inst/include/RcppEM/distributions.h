@@ -1,6 +1,7 @@
 #ifndef RCPPEM_DISTRIBUTIONS_H
 #define RCPPEM_DISTRIBUTIONS_H
 #include "core.h"
+#include "priors.h"
 #include <type_traits>
 
 namespace RcppEM {
@@ -66,16 +67,16 @@ inline double wide_binomial_log_mass(long double successes,
 
 template<class Scalar = std::int64_t>
 class MviBinomial : public Component<arma::Mat<Scalar>> {
-    double penalty_;
+    double prob_penalty_;
 public:
-    explicit MviBinomial(double penalty = 0) : penalty_(penalty) {
-        require(std::isfinite(penalty) && penalty >= 0, "penalty must be finite and nonnegative.");
+    explicit MviBinomial(double prob_penalty = 0) : prob_penalty_(prob_penalty) {
+        require(std::isfinite(prob_penalty) && prob_penalty >= 0, "prob_penalty must be finite and nonnegative.");
     }
-    virtual double penalty() const { return penalty_; }
+    virtual double prob_penalty() const { return prob_penalty_; }
     virtual std::string name() const override { return "MviBinomial"; }
     virtual bool uses_previous_parameters(const Data<arma::Mat<Scalar>>& data,
             const arma::Col<double>& q) const override {
-        if (penalty_ > 0) return false;
+        if (prob_penalty_ > 0) return false;
         for (arma::uword j = 0; j < data.x.n_cols; ++j) {
             bool informative = false;
             for (arma::uword i = 0; i < data.x.n_rows; ++i)
@@ -88,12 +89,12 @@ public:
         return false;
     }
     virtual std::string measure() const override { return "counting"; }
-    // Trials remain compact: empty = Bernoulli, one element = scalar,
+    // Trials are required and remain compact: one element = scalar,
     // a row/column vector = per feature, or an observations-by-features matrix.
     virtual Scalar trial_count(const Data<arma::Mat<Scalar>>& data,
             arma::uword observation, arma::uword feature) const {
         const auto& trials = data.trials;
-        if (trials.n_elem == 0) return Scalar(1);
+        require(trials.n_elem > 0, "Binomial models require explicit trial counts N; use MviBernoulli for binary data.");
         if (trials.n_elem == 1) return trials[0];
         if (trials.n_rows == data.x.n_rows && trials.n_cols == data.x.n_cols)
             return trials(observation, feature);
@@ -105,7 +106,8 @@ public:
         const bool feature_vector = (trials.n_rows == 1 || trials.n_cols == 1) &&
             trials.n_elem == data.x.n_cols;
         const bool full_matrix = trials.n_rows == data.x.n_rows && trials.n_cols == data.x.n_cols;
-        require(trials.n_elem == 0 || trials.n_elem == 1 || feature_vector || full_matrix,
+        require(trials.n_elem > 0, "Binomial models require explicit trial counts N; use MviBernoulli for binary data.");
+        require(trials.n_elem == 1 || feature_vector || full_matrix,
                 "N must be a scalar, a vector with one count per feature, or a matrix with the same dimensions as the binomial observations.");
         for (arma::uword i = 0; i < data.x.n_elem; ++i) {
             const long double x = static_cast<long double>(data.x[i]);
@@ -125,10 +127,10 @@ public:
         const arma::mat& p = matrix_parameter(parameters, "probability");
         require(p.n_rows == data.x.n_cols && p.n_cols == 1 && p.is_finite() &&
                 arma::all(arma::vectorise(p) >= 0) && arma::all(arma::vectorise(p) <= 1),
-                "Binomial probability must be a features-by-1 matrix with values in [0, 1].");
-        if (penalty_ > 0)
+                name() + " probability must be a features-by-1 matrix with values in [0, 1].");
+        if (prob_penalty_ > 0)
             require(arma::all(arma::vectorise(p) > 0) && arma::all(arma::vectorise(p) < 1),
-                    "A positive binomial penalty requires probabilities strictly between zero and one.");
+                    name() + ": a positive prob_penalty requires probabilities strictly between zero and one.");
     }
     virtual arma::vec log_density(const Data<arma::Mat<Scalar>>& data, const Parameters& parameters) const override {
         const arma::mat& p = matrix_parameter(parameters, "probability");
@@ -159,7 +161,7 @@ public:
             const arma::vec& q, Parameters& parameters) const override {
         arma::mat p = matrix_parameter(parameters, "probability");
         for (arma::uword j = 0; j < data.x.n_cols; ++j) {
-            long double successes = penalty_, total = 2 * static_cast<long double>(penalty_);
+            long double successes = prob_penalty_, total = 2 * static_cast<long double>(prob_penalty_);
             for (arma::uword i = 0; i < data.x.n_rows; ++i) {
                 successes += static_cast<long double>(q[i]) * static_cast<long double>(data.x(i, j));
                 total += static_cast<long double>(q[i]) * static_cast<long double>(trial_count(data, i, j));
@@ -180,9 +182,9 @@ public:
         return parameters;
     }
     virtual double log_penalty(const Parameters& parameters) const override {
-        if (penalty_ == 0) return 0;
+        if (prob_penalty_ == 0) return 0;
         const arma::mat& p = matrix_parameter(parameters, "probability");
-        return penalty_ * arma::accu(arma::log(p) + arma::log(1 - p));
+        return prob_penalty_ * arma::accu(arma::log(p) + arma::log(1 - p));
     }
     virtual arma::mat clustering_data(const Data<arma::Mat<Scalar>>& data) const override {
         arma::mat x = arma::conv_to<arma::mat>::from(data.x);
@@ -308,9 +310,14 @@ public:
 // All overrides remain virtual so downstream families can specialize them.
 template<class Scalar = double>
 class MviGaussian : public MvGaussian<Scalar> {
+    detail::GammaPenalty precision_prior_;
 public:
-    explicit MviGaussian(double min_eigenvalue = 1e-6)
-        : MvGaussian<Scalar>(min_eigenvalue) {}
+    explicit MviGaussian(double min_eigenvalue = 1e-6, double prec_penalty = 0)
+        : MvGaussian<Scalar>(min_eigenvalue), precision_prior_(prec_penalty, "prec_penalty") {}
+    virtual double prec_penalty() const { return precision_prior_.strength(); }
+    virtual double log_penalty(const Parameters& p) const override {
+        return precision_prior_.value(arma::mat(matrix_parameter(p, "covariance").diag()), -1);
+    }
     virtual std::string name() const override { return "MviGaussian"; }
     virtual void validate_parameters(const Data<arma::Mat<Scalar>>& data,
             const Parameters& parameters) const override {
@@ -347,7 +354,11 @@ public:
     virtual void update_free_parameters(const Data<arma::Mat<Scalar>>& data,
             const arma::vec& q, Parameters& parameters, const Parameters& held) const override {
         const double total = arma::accu(q);
-        if (total == 0) return;
+        if (total == 0) {
+            if (prec_penalty() > 0 && !held.count("covariance"))
+                parameters["covariance"] = arma::mat(arma::eye<arma::mat>(data.x.n_cols, data.x.n_cols) * std::max(1.0, this->min_eigenvalue()));
+            return;
+        }
         const arma::mat x = arma::conv_to<arma::mat>::from(data.x);
         const arma::vec normalized = q / total;
         const arma::rowvec anchor = x.row(q.index_max());
@@ -364,7 +375,7 @@ public:
             centered.each_row() -= mean.col(0).t();
         } else centered.each_row() -= offset.t();
         arma::vec variance = arma::square(centered).t() * normalized;
-        variance.transform([&](double value) { return std::max(value, this->min_eigenvalue()); });
+        variance.transform([&](double value) { return std::max(precision_prior_.mode(total, value / 2, 0.5), this->min_eigenvalue()); });
         parameters["mean"] = mean;
         parameters["covariance"] = arma::mat(arma::diagmat(variance));
     }

@@ -6,24 +6,27 @@
 \alias{Rcpp_MviBinomial-class}
 \title{Independent-feature multivariate binomial components}
 \usage{
-mvi_binomial(penalty = 0)
+mvi_binomial(prob_penalty = 0)
 }
 \arguments{
-\item{penalty}{Nonnegative symmetric beta-prior coefficient r. Zero gives
+\item{prob_penalty}{Nonnegative symmetric beta-prior coefficient \eqn{r}. Zero gives
 maximum likelihood. A positive value gives MAP estimation with independent
-Beta(r + 1, r + 1) priors.}
+\eqn{\mathrm{Beta}(r+1,r+1)} priors.}
 }
 \value{
-A concrete Rcpp module object with a read-only penalty property.
+A concrete Rcpp module object with a read-only \code{prob_penalty} property.
 Its pointer() method returns an owning C++ handle for the fitting wrappers.
 External pointers are session-local; reconstruct objects after
 serialization rather than reusing saved pointer values.
 }
 \description{
 Construct a reusable C++ binomial component through Rcpp Modules.
-Use \code{mvi_binomial(penalty)} or construct the module class directly
-with \code{methods::new(MviBinomial, penalty)}. The class stores
+Use \code{mvi_binomial(prob_penalty)} or construct the module class directly
+with \code{methods::new(MviBinomial, prob_penalty)}. The class stores
 hyperparameters only; fitting does not modify it.
+}
+\details{
+See \link{RcppEM-penalties} for related probability and shape hyperpriors.
 }
 \section{Probability mass function}{
 
@@ -35,7 +38,8 @@ features are independent and
 The parameters are feature probabilities \eqn{0\le p_{jk}\le1};
 \eqn{N} is fixed data, not estimated. The complete PMF, including binomial
 coefficients, is used when reporting the likelihood. Bernoulli is exactly
-the case \eqn{N_{ij}=1}; omitting N from \code{\link[=fit_em]{fit_em()}} selects this case.
+the case \eqn{N_{ij}=1}. Binomial models require explicit N, including \eqn{N=1};
+use \code{\link[=mvi_bernoulli]{mvi_bernoulli()}} for binary data without N.
 }
 
 \section{Parameter update}{
@@ -53,11 +57,11 @@ Differentiation with respect to one feature probability gives
 Solving for zero yields
 \deqn{p_{jk}^{\mathrm{new}}=
 \frac{\sum_iq_{ik}x_{ij}+r}{\sum_iq_{ik}N_{ij}+2r}.}
-This maximizes the concave scalar objective; with r=0 the solution may be
+This maximizes the concave scalar objective; with \eqn{r=0} the solution may be
 on the boundary. If the denominator is zero, the parameter is unidentified
 and its previous value is retained (initially 0.5).
 The log penalty is \eqn{r\sum_j[\log p_{jk}+\log(1-p_{jk})]};
-constants depending only on r are omitted from the reported objective.
+constants depending only on \eqn{r} are omitted from the reported objective.
 }
 
 \section{Initialization}{
@@ -80,7 +84,7 @@ an n-by-p matrix supplies counts per cell. Row or column matrices of length p
 also represent feature counts. The virtual trial_count() method implements
 these rules inside MviBinomial, without materializing a repeated matrix.
 In the typed C++ Data object, use a 1-by-1 matrix for a scalar or a row/column
-matrix for feature counts; empty trials selects Bernoulli.
+matrix for feature counts. Empty trials is an error for binomial components.
 Counts must be finite, integer-valued,
 and satisfy \eqn{0\le X_{ij}\le N_{ij}}. Zero trials carry no information.
 R numeric counts must not exceed \eqn{2^{53}-1}. The header API additionally
@@ -94,7 +98,7 @@ object is not interpreted as an ordinary numeric matrix.
 }
 
 \examples{
-dist <- mvi_binomial(penalty = 0.5)
+dist <- mvi_binomial(prob_penalty = 0.5)
 x <- matrix(c(1, 3, 8, 9), ncol = 1)
 N <- matrix(10L, nrow(x), ncol(x))
 fit <- fit_em(x, dist, K = 2, N = N)
@@ -102,5 +106,5 @@ fit$parameters
 direct <- methods::new(MviBinomial, 0.5)
 }
 \seealso{
-\code{\link[=fit_em]{fit_em()}}, \link{MvGaussian}, \link{RcppEM-extension}
+\code{\link[=fit_em]{fit_em()}}, \link{MviBernoulli}, \link{MvGaussian}, \link{RcppEM-extension}
 }

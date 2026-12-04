@@ -42,10 +42,10 @@ test_that("one EM iteration agrees with independently computed responsibilities"
 
 test_that("Bernoulli, zero trials, and boundary probabilities are valid", {
   x <- matrix(c(0L, 1L, 1L, 0L), ncol = 1)
-  a <- fit_em(x, mvi_binomial())
+  a <- fit_em(x, mvi_binomial(), N = 1)
   b <- fit_em(x, mvi_binomial(), N = matrix(1L, 4, 1))
   expect_equal(a, b)
-  zero <- fit_em(matrix(0L, 3, 1), mvi_binomial())
+  zero <- fit_em(matrix(0L, 3, 1), mvi_binomial(), N = 1)
   expect_equal(zero$parameters[[1]]$probability[1], 0)
   expect_equal(zero$log_likelihood, 0)
   no_trials <- fit_em(matrix(0L, 3, 1), mvi_binomial(), N = matrix(0L, 3, 1))
@@ -81,18 +81,18 @@ test_that("covariance flooring solves the stated constrained update", {
 
 test_that("sample weights and invalid observations are checked", {
   x <- matrix(c(0, 1), 2, 1)
-  expect_equal(fit_em(x, mvi_binomial(), weights = c(1, 1)),
-               fit_em(x, mvi_binomial()))
-  expect_error(fit_em(x, mvi_binomial(), weights = c(0, 0)), "positive")
-  expect_error(fit_em(x, mvi_binomial(), weights = c(-1, 1)), "nonnegative")
-  expect_error(fit_em(x, mvi_binomial(), weights = c(NA, 1)), "finite")
+  expect_equal(fit_em(x, mvi_binomial(), N = 1, weights = c(1, 1)),
+               fit_em(x, mvi_binomial(), N = 1))
+  expect_error(fit_em(x, mvi_binomial(), N = 1, weights = c(0, 0)), "positive")
+  expect_error(fit_em(x, mvi_binomial(), N = 1, weights = c(-1, 1)), "nonnegative")
+  expect_error(fit_em(x, mvi_binomial(), N = 1, weights = c(NA, 1)), "finite")
   expect_error(fit_em(x, mvi_binomial(), N = matrix(1, 2, 2)), "same dimensions")
   expect_error(fit_em(matrix(1.5), mvi_binomial(), N = matrix(2)), "integers")
-  expect_error(fit_em(matrix(2), mvi_binomial()), "0 <= X <= N", fixed = TRUE)
+  expect_error(fit_em(matrix(2), mvi_binomial(), N = 1), "0 <= X <= N", fixed = TRUE)
   expect_error(fit_em(matrix(NA_real_), mv_gaussian()), "finite")
   start <- list(alpha = 1, parameters = list(list(probability = 0)))
-  expect_error(fit_em(x, mvi_binomial(), initial = start), "zero probability")
-  ignored <- fit_em(x, mvi_binomial(), initial = start, weights = c(1, 0))
+  expect_error(fit_em(x, mvi_binomial(), N = 1, initial = start), "zero probability")
+  ignored <- fit_em(x, mvi_binomial(), N = 1, initial = start, weights = c(1, 0))
   expect_equal(ignored$log_likelihood, 0)
   expect_equal(drop(ignored$responsibilities), c(1, 1))
 })
@@ -101,11 +101,11 @@ test_that("component lists retain individual hyperparameters and reject mixed me
   x <- matrix(c(0, 0, 1, 1), ncol = 1)
   start <- list(alpha = c(0.5, 0.5),
                 parameters = list(list(probability = 0.3), list(probability = 0.7)))
-  fit <- fit_em(x, list(mvi_binomial(0), mvi_binomial(2)),
+  fit <- fit_em(x, list(mvi_binomial(0), mvi_binomial(2)), N = 1,
     initial = start, control = list(max_iterations = 1))
   expect_equal(fit$parameters[[1]]$probability[1], 0.3)
   expect_equal(fit$parameters[[2]]$probability[1], (1.4 + 2) / (2 + 4))
-  expect_error(fit_em(x, list(mvi_binomial(), mv_gaussian())),
+  expect_error(fit_em(x, list(mvi_bernoulli(), mv_gaussian())),
                "same observation measure")
   expect_error(fit_em(x, list(mvi_binomial()), K = 2), "K must equal")
 })

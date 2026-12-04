@@ -23,11 +23,11 @@ Independent-feature uniform components
 Finite Q requires the interval to contain every positive-responsibility
 observation; on that feasible set \eqn{Q=-W\log(b-a)} decreases with width.
 Let \eqn{l=\min_{i:q_i>0}x_i}, \eqn{u=\max_{i:q_i>0}x_i}. One maximizer is
-\deqn{d^{new}=\max(d_{min},u-l),\quad
-a^{new}=(l+u)/2-d^{new}/2,\quad b^{new}=a^{new}+d^{new}.}
+\deqn{d^{\mathrm{new}}=\max(d_{\min},u-l),\quad
+a^{\mathrm{new}}=(l+u)/2-d^{\mathrm{new}}/2,\quad b^{\mathrm{new}}=a^{\mathrm{new}}+d^{\mathrm{new}}.}
 Parameter keys are \code{lower} and \code{upper}. Softened initialization
 gives every component the full data range; use hard clustering
-(smoothing=0) or supplied intervals to explore distinct uniform components.
+(\code{smoothing = 0}) or supplied intervals to explore distinct uniform components.
 }
 
 \section{Data and initialization}{
@@ -45,8 +45,9 @@ Successful clustering supplies weighted soft assignments to each family's
 update. For these new families, a failed clustering attempt triggers the main
 fit warning and a family update using locally perturbed positive sample
 weights and the data. Scalar families exclude unsupported observations from
-initialization. Initialization of a family with no supported positive-weight
-observations retains its baseline parameter values. The component classes
+initialization. Without supported positive-weight observations, unpenalized
+initialization retains baseline values; enabled priors may determine free
+parameters instead. The component classes
 and their virtual methods remain extensible through the installed headers.
 }
 
