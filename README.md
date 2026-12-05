@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 21:17:11.723497<br /> **Compiled**: 2026-12-05
-21:19:28.690544
+**Modified**: 2026-12-05 23:02:44.602493<br /> **Compiled**: 2026-12-05
+23:03:23.695878
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -147,6 +147,24 @@ fit_em_vec(), and fixed() for whole parameter blocks. Half-family
 locations are zero; inverse chi-squared uses the unscaled inverse law.
 See help(“RcppEM-extraDistr”) for definitions, restrictions and
 derivations.
+
+## Rcpp module registration
+
+For maintainers extending the R interface, `src/modules.cpp` invokes the
+registration functions below. Each file registers the listed Rcpp Module
+classes:
+
+| Source file | Registered classes |
+|----|----|
+| `src/module_count.cpp` | `MviBernoulli`, `MviBinomial`, `MviPoisson`, `MviGeometric`, `MviNegativeBinomial`, `MviBetaBinomial` |
+| `src/module_simplex.cpp` | `MviDirichlet`, `MviMultinomial`, `MviDirichletMultinomial` |
+| `src/module_gaussian.cpp` | `MvGaussian`, `MviGaussian`, `MviLogNormal` |
+| `src/module_location_scale.cpp` | `MviStudentT`, `MviCauchy`, `MviLogistic`, `MviLaplace`, `MviGumbel` |
+| `src/module_gamma.cpp` | `MviExponential`, `MviGamma`, `MviChiSquared`, `MviInverseGamma`, `MviInverseChiSquared` |
+| `src/module_positive.cpp` | `MviWeibull`, `MviRayleigh`, `MviWald`, `MviPareto`, `MviFrechet`, `MviBetaPrime` |
+| `src/module_bounded.cpp` | `MviUniform`, `MviBeta`, `MviKumaraswamy`, `MviPower` |
+| `src/module_half.cpp` | `MviHalfNormal`, `MviHalfT`, `MviHalfCauchy` |
+| `src/module_clustering.cpp` | `ClusterRKMeans`, `ArmadilloKMeans` |
 
 ## Package usage
 
@@ -378,11 +396,12 @@ array_fits <- fit_em_vec(
        dirichlet = simplex, multinomial = counts),
   list(mvi_poisson(), mvi_dirichlet(), mvi_multinomial())
 )
-paste(names(array_fits),
-      vapply(array_fits, function(model) model$component_names[[1]], character(1)),
-      sep = ": ")
-#> [1] "poisson: MviPoisson"         "dirichlet: MviDirichlet"
-#> [3] "multinomial: MviMultinomial"
+cat(paste(names(array_fits),
+          vapply(array_fits, function(model) model$component_names[[1]], character(1)),
+          sep = ": "), sep = "\n")
+#> poisson: MviPoisson
+#> dirichlet: MviDirichlet
+#> multinomial: MviMultinomial
 ```
 
 Coordinates of each Dirichlet feature must be positive and sum to one.

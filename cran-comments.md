@@ -7,8 +7,10 @@ Remote CRAN incoming checks were disabled because they stalled in this environme
 
 ## R CMD check results
 
-- Full local check: 0 errors | 0 warnings | 1 note. The test suite passed with 902 passing expectations and one testthat-reported warning: the installed 'extraDistr' binary was built under R 4.6.2, newer than the local R 4.6.0. A detailed rerun identified the warning and passed.
-- Supplementary Pandoc-enabled check: 0 errors | 0 warnings | 0 notes. Installation, examples, and tests were skipped in this supplementary run.
+- Full local check, before the module registration files were regrouped: 0 errors | 0 warnings | 1 note. The test suite passed with 902 passing expectations and one testthat-reported warning: the installed 'extraDistr' binary was built under R 4.6.2, newer than the local R 4.6.0. A detailed rerun identified the warning and passed.
+- Supplementary Pandoc-enabled check, before the regrouping: 0 errors | 0 warnings | 0 notes. Installation, examples, and tests were skipped in this supplementary run.
+
+After regrouping, the Windows sources were recompiled and the package was linked, installed, and tested with the focused clustering and distribution tests. Three compiler warnings from the ClusterR header remain; the full R CMD check has not been rerun on this revision.
 
 ## Notes
 
