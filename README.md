@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 11:47:12.404274<br /> **Compiled**: 2026-12-05
-11:58:17.491362
+**Modified**: 2026-12-05 12:44:57.991417<br /> **Compiled**: 2026-12-05
+12:56:01.381362
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -420,6 +420,26 @@ fit$initialization
 #> $message
 #> [1] ""
 ```
+
+For an automatic count, opt into ClusterR k-means and give `K` as the
+maximum:
+
+``` r
+x_select <- matrix(c(-10, -9.9, -9.8, 0, 0.1, 0.2, 10, 10.1, 10.2), ncol = 1)
+selected <- fit_em(x_select, mvi_gaussian(), K = 3,
+                   clustering = cluster_r_kmeans("BIC"))
+length(selected$alpha)
+#> [1] 3
+```
+
+ClusterR scores each feasible count using within-cluster squared error
+plus `2 * d * k` (AIC) or `log(n) * d * k` (BIC). These are
+scale-dependent k-means scores, not mixture-model likelihood AIC or BIC.
+Positive-weight rows are clustered without weighting; their weights are
+used by EM. For `K > 1`, ClusterR requires at least `K + 2`
+positive-weight rows. Count selection accepts one distribution object
+and no supplied initial parameters. Counts above the number of distinct
+rows or failed candidates are skipped with a warning.
 
 Clustering returns soft counts whose rows sum to one, or an explicit
 failure status. The EM function checks that status. On success, it
