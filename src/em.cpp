@@ -4,7 +4,7 @@
 
 namespace {
 
-arma::mat numeric_matrix(SEXP input, const std::string& name) {
+arma::mat numeric_matrix(Rcpp::RObject input, const std::string& name) {
     RcppEM::require((TYPEOF(input) == REALSXP || TYPEOF(input) == INTSXP) && Rf_isMatrix(input),
                     name + " must be a numeric or integer matrix.");
     RcppEM::require(!Rf_inherits(input, "integer64"),
@@ -14,7 +14,7 @@ arma::mat numeric_matrix(SEXP input, const std::string& name) {
 }
 
 // Shape conversion only: distribution-specific classes interpret the shape.
-arma::mat numeric_matrix_or_vector(SEXP input, const std::string& name) {
+arma::mat numeric_matrix_or_vector(Rcpp::RObject input, const std::string& name) {
     if (Rf_isMatrix(input)) return numeric_matrix(input, name);
     RcppEM::require((TYPEOF(input) == REALSXP || TYPEOF(input) == INTSXP) &&
                     Rf_isNull(Rf_getAttrib(input, R_DimSymbol)) && Rf_xlength(input) > 0,
@@ -25,7 +25,7 @@ arma::mat numeric_matrix_or_vector(SEXP input, const std::string& name) {
     return arma::mat(value.begin(), 1, value.size());
 }
 
-double scalar_number(SEXP input, const std::string& name) {
+double scalar_number(Rcpp::RObject input, const std::string& name) {
     RcppEM::require((TYPEOF(input) == REALSXP || TYPEOF(input) == INTSXP) && Rf_xlength(input) == 1,
                     name + " must be a numeric scalar.");
     double value = Rcpp::as<double>(input);
@@ -33,14 +33,14 @@ double scalar_number(SEXP input, const std::string& name) {
     return value;
 }
 
-std::size_t nonnegative_integer(SEXP input, const std::string& name, bool positive = false) {
+std::size_t nonnegative_integer(Rcpp::RObject input, const std::string& name, bool positive = false) {
     double value = scalar_number(input, name);
     RcppEM::require(value >= (positive ? 1 : 0) && value == std::floor(value) && value <= INT_MAX,
                     name + " must be a representable " + (positive ? "positive" : "nonnegative") + " integer.");
     return static_cast<std::size_t>(value);
 }
 
-RcppEM::Control read_control(SEXP input) {
+RcppEM::Control read_control(Rcpp::RObject input) {
     RcppEM::Control out;
     if (Rf_isNull(input)) return out;
     RcppEM::require(TYPEOF(input) == VECSXP, "control must be a named list.");
@@ -63,7 +63,7 @@ RcppEM::Control read_control(SEXP input) {
     return out;
 }
 
-Rcpp::RObject read_component_handle(SEXP input) {
+Rcpp::RObject read_component_handle(Rcpp::RObject input) {
     Rcpp::RObject handle(input);
     if (TYPEOF(input) != EXTPTRSXP) {
         RcppEM::require(Rf_isS4(input) || TYPEOF(input) == ENVSXP,
@@ -75,7 +75,7 @@ Rcpp::RObject read_component_handle(SEXP input) {
     return handle;
 }
 
-bool uses_cube_components(SEXP distribution) {
+bool uses_cube_components(Rcpp::RObject distribution) {
     if (TYPEOF(distribution) == VECSXP) {
         RcppEM::require(Rf_xlength(distribution) > 0, "The component list must not be empty.");
         distribution = VECTOR_ELT(distribution, 0);
@@ -89,7 +89,7 @@ bool uses_cube_components(SEXP distribution) {
 }
 
 template<class Array>
-std::shared_ptr<const RcppEM::Component<Array>> read_component(SEXP input) {
+std::shared_ptr<const RcppEM::Component<Array>> read_component(Rcpp::RObject input) {
     const Rcpp::RObject handle = read_component_handle(input);
     RcppEM::require(TYPEOF(handle) == EXTPTRSXP &&
         R_ExternalPtrTag(handle) == Rf_install(std::is_same<Array, arma::mat>::value ? "RcppEM_component_v1" : "RcppEM_cube_component_v1") && R_ExternalPtrAddr(handle),
@@ -99,7 +99,7 @@ std::shared_ptr<const RcppEM::Component<Array>> read_component(SEXP input) {
     return *pointer;
 }
 
-std::shared_ptr<const RcppEM::Clustering> read_clustering(SEXP input) {
+std::shared_ptr<const RcppEM::Clustering> read_clustering(Rcpp::RObject input) {
     Rcpp::RObject handle(input);
     if (TYPEOF(input) != EXTPTRSXP) {
         RcppEM::require(Rf_isS4(input) || TYPEOF(input) == ENVSXP,
@@ -115,7 +115,7 @@ std::shared_ptr<const RcppEM::Clustering> read_clustering(SEXP input) {
     RcppEM::require(static_cast<bool>(*pointer), "Null clustering strategy.");
     return *pointer;
 }
-RcppEM::Parameters read_parameters(SEXP input) {
+RcppEM::Parameters read_parameters(Rcpp::RObject input) {
     RcppEM::require(TYPEOF(input) == VECSXP, "Each component parameter object must be a named list.");
     Rcpp::List values(input);
     Rcpp::CharacterVector names = values.names();
@@ -176,8 +176,8 @@ Rcpp::List wrap_result(const RcppEM::Result<>& fit) {
 }
 
 template<class Array>
-Rcpp::List run_fit_typed(const RcppEM::Data<Array>& data, SEXP distribution, SEXP K,
-                   SEXP weights, SEXP initial, SEXP control, SEXP hooks, SEXP clustering) {
+Rcpp::List run_fit_typed(const RcppEM::Data<Array>& data, Rcpp::RObject distribution, Rcpp::RObject K,
+                   Rcpp::RObject weights, Rcpp::RObject initial, Rcpp::RObject control, Rcpp::RObject hooks, Rcpp::RObject clustering) {
     RcppEM::Components<Array> components;
     if (TYPEOF(distribution) == VECSXP) {
         Rcpp::List supplied(distribution);
@@ -222,7 +222,7 @@ void conversion_message(const std::string& text) {
     message(text);
 }
 
-arma::mat observation_matrix(SEXP input) {
+arma::mat observation_matrix(Rcpp::RObject input) {
     if (Rf_isMatrix(input)) return numeric_matrix(input, "data");
     SEXP dims = Rf_getAttrib(input, R_DimSymbol);
     RcppEM::require((TYPEOF(input) == REALSXP || TYPEOF(input) == INTSXP) &&
@@ -237,8 +237,8 @@ arma::mat observation_matrix(SEXP input) {
     return out;
 }
 
-Rcpp::List run_fit(SEXP input, SEXP distribution, SEXP K, SEXP weights, SEXP N,
-                   SEXP initial, SEXP control, SEXP hooks, SEXP clustering) {
+Rcpp::List run_fit(Rcpp::RObject input, Rcpp::RObject distribution, Rcpp::RObject K, Rcpp::RObject weights, Rcpp::RObject N,
+                   Rcpp::RObject initial, Rcpp::RObject control, Rcpp::RObject hooks, Rcpp::RObject clustering) {
     SEXP dims = Rf_getAttrib(input, R_DimSymbol);
     const int rank = Rf_isNull(dims) ? 0 : Rf_length(dims);
     if (rank == 3 || uses_cube_components(distribution)) {
@@ -260,12 +260,12 @@ Rcpp::List run_fit(SEXP input, SEXP distribution, SEXP K, SEXP weights, SEXP N,
     if (!Rf_isNull(N)) data.trials = numeric_matrix_or_vector(N, "N");
     return run_fit_typed(data, distribution, K, weights, initial, control, hooks, clustering);
 }
-void validate_list_argument(SEXP value, R_xlen_t size, const std::string& name) {
+void validate_list_argument(Rcpp::RObject value, R_xlen_t size, const std::string& name) {
     RcppEM::require(Rf_isNull(value) || (TYPEOF(value) == VECSXP && Rf_xlength(value) == size),
                     name + " must be NULL or a list with one entry per model.");
 }
 
-SEXP list_element(SEXP value, R_xlen_t index) {
+Rcpp::RObject list_element(Rcpp::RObject value, R_xlen_t index) {
     return Rf_isNull(value) ? R_NilValue : VECTOR_ELT(value, index);
 }
 } // anonymous namespace
@@ -501,10 +501,10 @@ SEXP list_element(SEXP value, R_xlen_t index) {
 //' rowSums(fit$responsibilities)
 //' @export
 // [[Rcpp::export]]
-Rcpp::List fit_em(SEXP data, SEXP distribution, SEXP K = R_NilValue,
-                  SEXP weights = R_NilValue, Rcpp::RObject N = R_NilValue,
-                  SEXP initial = R_NilValue, SEXP control = R_NilValue,
-                  SEXP hooks = R_NilValue, SEXP clustering = R_NilValue) {
+Rcpp::List fit_em(Rcpp::RObject data, Rcpp::RObject distribution, Rcpp::RObject K = R_NilValue,
+                  Rcpp::RObject weights = R_NilValue, Rcpp::RObject N = R_NilValue,
+                  Rcpp::RObject initial = R_NilValue, Rcpp::RObject control = R_NilValue,
+                  Rcpp::RObject hooks = R_NilValue, Rcpp::RObject clustering = R_NilValue) {
     return run_fit(data, distribution, K, weights, N, initial, control, hooks, clustering);
 }
 
@@ -533,10 +533,10 @@ Rcpp::List fit_em(SEXP data, SEXP distribution, SEXP K = R_NilValue,
 //'   list(mvi_bernoulli(0.5), mv_gaussian()), K = c(2, 2))
 //' @export
 // [[Rcpp::export]]
-Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, SEXP K = R_NilValue,
-                      SEXP weights = R_NilValue, Rcpp::RObject N = R_NilValue,
-                      SEXP initial = R_NilValue, SEXP control = R_NilValue,
-                      SEXP hooks = R_NilValue, SEXP clustering = R_NilValue) {
+Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, Rcpp::RObject K = R_NilValue,
+                      Rcpp::RObject weights = R_NilValue, Rcpp::RObject N = R_NilValue,
+                      Rcpp::RObject initial = R_NilValue, Rcpp::RObject control = R_NilValue,
+                      Rcpp::RObject hooks = R_NilValue, Rcpp::RObject clustering = R_NilValue) {
     const R_xlen_t size = data.size();
     RcppEM::require(distributions.size() == size, "distributions must have one entry per model.");
     validate_list_argument(weights, size, "weights");
@@ -571,7 +571,7 @@ Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, SEXP K = R_NilV
 // Construct an owning component handle. Scalar broadcasting is resolved by the
 // C++ decorator when the data establish parameter dimensions.
 // [[Rcpp::export(.fixed_component)]]
-SEXP fixed_component_cpp(SEXP distribution, Rcpp::List values) {
+Rcpp::RObject fixed_component_cpp(Rcpp::RObject distribution, Rcpp::List values) {
     RcppEM::Parameters held = read_parameters(values);
     Rcpp::CharacterVector names = values.names();
     for (R_xlen_t i = 0; i < values.size(); ++i) {

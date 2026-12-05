@@ -72,11 +72,11 @@ public:
         const arma::Mat<double>&, std::size_t) const override { if (stage_==2) edit(p); }
 };
 // [[Rcpp::export]]
-SEXP fixed_edit_hook(int stage, std::string key="mean") {
+Rcpp::RObject fixed_edit_hook(int stage, std::string key="mean") {
     return RcppEM::hooks_handle(std::make_shared<FixedEditHook>(stage,key));
 }
 // [[Rcpp::export]]
-SEXP fixed_cube_component() {
+Rcpp::RObject fixed_cube_component() {
     arma::Cube<double> offset(1,2,1,arma::fill::ones);
     return RcppEM::component_handle(std::make_shared<CubeLocation>());
 }

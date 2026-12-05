@@ -122,18 +122,18 @@ Rcpp::List extension_checks() {
 
 // A custom owning handle is sufficient for the existing R fit functions.
 // [[Rcpp::export]]
-SEXP custom_gaussian_component() {
+Rcpp::RObject custom_gaussian_component() {
     return RcppEM::component_handle(std::make_shared<MvCountedGaussian>());
 }
 
 // [[Rcpp::export]]
-SEXP custom_em_hooks() {
+Rcpp::RObject custom_em_hooks() {
     return RcppEM::hooks_handle(std::make_shared<RecordingHooks>());
 }
 
 // These call the generated registered C++ interfaces, not the templates.
 // [[Rcpp::export]]
-Rcpp::List generated_interface_check(SEXP data, SEXP distribution) {
+Rcpp::List generated_interface_check(Rcpp::RObject data, Rcpp::RObject distribution) {
     return RcppEM::fit_em(data, distribution, R_NilValue, R_NilValue,
                          R_NilValue, R_NilValue, R_NilValue, R_NilValue, R_NilValue);
 }
@@ -177,7 +177,7 @@ public:
 };
 
 // [[Rcpp::export]]
-SEXP failing_clustering() {
+Rcpp::RObject failing_clustering() {
     return RcppEM::clustering_handle(std::make_shared<AlwaysFailKMeans>());
 }
 
@@ -277,11 +277,11 @@ public:
     }
 };
 // [[Rcpp::export]]
-SEXP custom_dirichlet_component() {
+Rcpp::RObject custom_dirichlet_component() {
     return RcppEM::component_handle(std::make_shared<MviCustomDirichlet>());
 }
 // [[Rcpp::export]]
-SEXP custom_cube_hooks() {
+Rcpp::RObject custom_cube_hooks() {
     return RcppEM::hooks_handle(std::make_shared<CubeUniformHooks>());
 }
 // [[Rcpp::export]]

@@ -25,7 +25,7 @@ public:
 };
 
 // [[Rcpp::export]]
-SEXP warning_shift_hooks(std::string parameter, double shift = 0.1, bool cube = false) {
+Rcpp::RObject warning_shift_hooks(std::string parameter, double shift = 0.1, bool cube = false) {
     if (cube) return RcppEM::hooks_handle(
         std::make_shared<WarningShiftHooks<arma::Cube<double>>>(parameter, shift));
     return RcppEM::hooks_handle(
@@ -47,6 +47,6 @@ public:
 };
 
 // [[Rcpp::export]]
-SEXP warning_old_gaussian() {
+Rcpp::RObject warning_old_gaussian() {
     return RcppEM::component_handle(std::make_shared<MvPreviousMean>());
 }

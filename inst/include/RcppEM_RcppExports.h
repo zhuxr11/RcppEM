@@ -25,11 +25,11 @@ namespace RcppEM {
         }
     }
 
-    inline Rcpp::List fit_em(SEXP data, SEXP distribution, SEXP K = R_NilValue, SEXP weights = R_NilValue, Rcpp::RObject N = R_NilValue, SEXP initial = R_NilValue, SEXP control = R_NilValue, SEXP hooks = R_NilValue, SEXP clustering = R_NilValue) {
+    inline Rcpp::List fit_em(Rcpp::RObject data, Rcpp::RObject distribution, Rcpp::RObject K = R_NilValue, Rcpp::RObject weights = R_NilValue, Rcpp::RObject N = R_NilValue, Rcpp::RObject initial = R_NilValue, Rcpp::RObject control = R_NilValue, Rcpp::RObject hooks = R_NilValue, Rcpp::RObject clustering = R_NilValue) {
         typedef SEXP(*Ptr_fit_em)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
         static Ptr_fit_em p_fit_em = NULL;
         if (p_fit_em == NULL) {
-            validateSignature("Rcpp::List(*fit_em)(SEXP,SEXP,SEXP,SEXP,Rcpp::RObject,SEXP,SEXP,SEXP,SEXP)");
+            validateSignature("Rcpp::List(*fit_em)(Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject)");
             p_fit_em = (Ptr_fit_em)R_GetCCallable("RcppEM", "_RcppEM_fit_em");
         }
         RObject rcpp_result_gen;
@@ -46,11 +46,11 @@ namespace RcppEM {
         return Rcpp::as<Rcpp::List >(rcpp_result_gen);
     }
 
-    inline Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, SEXP K = R_NilValue, SEXP weights = R_NilValue, Rcpp::RObject N = R_NilValue, SEXP initial = R_NilValue, SEXP control = R_NilValue, SEXP hooks = R_NilValue, SEXP clustering = R_NilValue) {
+    inline Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, Rcpp::RObject K = R_NilValue, Rcpp::RObject weights = R_NilValue, Rcpp::RObject N = R_NilValue, Rcpp::RObject initial = R_NilValue, Rcpp::RObject control = R_NilValue, Rcpp::RObject hooks = R_NilValue, Rcpp::RObject clustering = R_NilValue) {
         typedef SEXP(*Ptr_fit_em_vec)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
         static Ptr_fit_em_vec p_fit_em_vec = NULL;
         if (p_fit_em_vec == NULL) {
-            validateSignature("Rcpp::List(*fit_em_vec)(Rcpp::List,Rcpp::List,SEXP,SEXP,Rcpp::RObject,SEXP,SEXP,SEXP,SEXP)");
+            validateSignature("Rcpp::List(*fit_em_vec)(Rcpp::List,Rcpp::List,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject)");
             p_fit_em_vec = (Ptr_fit_em_vec)R_GetCCallable("RcppEM", "_RcppEM_fit_em_vec");
         }
         RObject rcpp_result_gen;
@@ -67,11 +67,11 @@ namespace RcppEM {
         return Rcpp::as<Rcpp::List >(rcpp_result_gen);
     }
 
-    inline SEXP _fixed_component(SEXP distribution, Rcpp::List values) {
+    inline Rcpp::RObject _fixed_component(Rcpp::RObject distribution, Rcpp::List values) {
         typedef SEXP(*Ptr__fixed_component)(SEXP,SEXP);
         static Ptr__fixed_component p__fixed_component = NULL;
         if (p__fixed_component == NULL) {
-            validateSignature("SEXP(*_fixed_component)(SEXP,Rcpp::List)");
+            validateSignature("Rcpp::RObject(*_fixed_component)(Rcpp::RObject,Rcpp::List)");
             p__fixed_component = (Ptr__fixed_component)R_GetCCallable("RcppEM", "_RcppEM__fixed_component");
         }
         RObject rcpp_result_gen;
@@ -85,7 +85,7 @@ namespace RcppEM {
             throw Rcpp::LongjumpException(rcpp_result_gen);
         if (rcpp_result_gen.inherits("try-error"))
             throw Rcpp::exception(Rcpp::as<std::string>(rcpp_result_gen).c_str());
-        return Rcpp::as<SEXP >(rcpp_result_gen);
+        return Rcpp::as<Rcpp::RObject >(rcpp_result_gen);
     }
 
 }

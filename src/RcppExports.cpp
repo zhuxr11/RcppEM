@@ -15,19 +15,19 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // fit_em
-Rcpp::List fit_em(SEXP data, SEXP distribution, SEXP K, SEXP weights, Rcpp::RObject N, SEXP initial, SEXP control, SEXP hooks, SEXP clustering);
+Rcpp::List fit_em(Rcpp::RObject data, Rcpp::RObject distribution, Rcpp::RObject K, Rcpp::RObject weights, Rcpp::RObject N, Rcpp::RObject initial, Rcpp::RObject control, Rcpp::RObject hooks, Rcpp::RObject clustering);
 static SEXP _RcppEM_fit_em_try(SEXP dataSEXP, SEXP distributionSEXP, SEXP KSEXP, SEXP weightsSEXP, SEXP NSEXP, SEXP initialSEXP, SEXP controlSEXP, SEXP hooksSEXP, SEXP clusteringSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< SEXP >::type data(dataSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type distribution(distributionSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type K(KSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type distribution(distributionSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type K(KSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< Rcpp::RObject >::type N(NSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type initial(initialSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type control(controlSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type hooks(hooksSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type clustering(clusteringSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type initial(initialSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type control(controlSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type hooks(hooksSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type clustering(clusteringSEXP);
     rcpp_result_gen = Rcpp::wrap(fit_em(data, distribution, K, weights, N, initial, control, hooks, clustering));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
@@ -57,19 +57,19 @@ RcppExport SEXP _RcppEM_fit_em(SEXP dataSEXP, SEXP distributionSEXP, SEXP KSEXP,
     return rcpp_result_gen;
 }
 // fit_em_vec
-Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, SEXP K, SEXP weights, Rcpp::RObject N, SEXP initial, SEXP control, SEXP hooks, SEXP clustering);
+Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, Rcpp::RObject K, Rcpp::RObject weights, Rcpp::RObject N, Rcpp::RObject initial, Rcpp::RObject control, Rcpp::RObject hooks, Rcpp::RObject clustering);
 static SEXP _RcppEM_fit_em_vec_try(SEXP dataSEXP, SEXP distributionsSEXP, SEXP KSEXP, SEXP weightsSEXP, SEXP NSEXP, SEXP initialSEXP, SEXP controlSEXP, SEXP hooksSEXP, SEXP clusteringSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< Rcpp::List >::type data(dataSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type distributions(distributionsSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type K(KSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type K(KSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< Rcpp::RObject >::type N(NSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type initial(initialSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type control(controlSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type hooks(hooksSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type clustering(clusteringSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type initial(initialSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type control(controlSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type hooks(hooksSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type clustering(clusteringSEXP);
     rcpp_result_gen = Rcpp::wrap(fit_em_vec(data, distributions, K, weights, N, initial, control, hooks, clustering));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
@@ -99,11 +99,11 @@ RcppExport SEXP _RcppEM_fit_em_vec(SEXP dataSEXP, SEXP distributionsSEXP, SEXP K
     return rcpp_result_gen;
 }
 // fixed_component_cpp
-SEXP fixed_component_cpp(SEXP distribution, Rcpp::List values);
+Rcpp::RObject fixed_component_cpp(Rcpp::RObject distribution, Rcpp::List values);
 static SEXP _RcppEM_fixed_component_cpp_try(SEXP distributionSEXP, SEXP valuesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< SEXP >::type distribution(distributionSEXP);
+    Rcpp::traits::input_parameter< Rcpp::RObject >::type distribution(distributionSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type values(valuesSEXP);
     rcpp_result_gen = Rcpp::wrap(fixed_component_cpp(distribution, values));
     return rcpp_result_gen;
@@ -138,9 +138,9 @@ RcppExport SEXP _RcppEM_fixed_component_cpp(SEXP distributionSEXP, SEXP valuesSE
 static int _RcppEM_RcppExport_validate(const char* sig) { 
     static std::set<std::string> signatures;
     if (signatures.empty()) {
-        signatures.insert("Rcpp::List(*fit_em)(SEXP,SEXP,SEXP,SEXP,Rcpp::RObject,SEXP,SEXP,SEXP,SEXP)");
-        signatures.insert("Rcpp::List(*fit_em_vec)(Rcpp::List,Rcpp::List,SEXP,SEXP,Rcpp::RObject,SEXP,SEXP,SEXP,SEXP)");
-        signatures.insert("SEXP(*.fixed_component)(SEXP,Rcpp::List)");
+        signatures.insert("Rcpp::List(*fit_em)(Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject)");
+        signatures.insert("Rcpp::List(*fit_em_vec)(Rcpp::List,Rcpp::List,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject,Rcpp::RObject)");
+        signatures.insert("Rcpp::RObject(*.fixed_component)(Rcpp::RObject,Rcpp::List)");
     }
     return signatures.find(sig) != signatures.end();
 }
