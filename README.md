@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 16:33:33.11025<br /> **Compiled**: 2026-12-05
-16:34:16.184489
+**Modified**: 2026-12-05 16:52:50.675243<br /> **Compiled**: 2026-12-05
+16:53:33.731947
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -121,29 +121,6 @@ audit of unimplemented R math-library families. Mathematical notation is
 kept in R help so this README remains readable without equation
 rendering.
 
-For example, shape or size can be estimated or fixed per feature:
-
-``` r
-library(RcppEM)
-```
-
-``` r
-gamma_fit <- fit_em(c(0.2, 0.4, 1, 3, 5), mvi_gamma())
-#> Converting data vector to a 5 x 1 matrix (observations x features).
-gamma_fit$parameters[[1]]
-#> $scale
-#>       [,1]
-#> [1,] 2.034
-#> 
-#> $shape
-#>        [,1]
-#> [1,] 0.9437
-
-fixed_gamma <- mvi_gamma(shape = c(2, 3))  # fixed shapes for two features
-fixed_nb <- mvi_negative_binomial(size = 4) # fixed size shared across features
-beta_component <- methods::new(MviBeta, 1000) # direct module construction
-```
-
 ## Additional distributions from extraDistr
 
 The extraDistr C++ interface supplies vectorized density functions.
@@ -174,78 +151,21 @@ derivations.
 The repository’s [implementation checklist](EXTRADISTR-CHECKLIST.md)
 records the audit, test status and remaining candidates.
 
-## Simplex and category-count arrays
-
-Dirichlet, multinomial and Dirichlet-multinomial data have three
-dimensions: **observation × coordinate/category × feature**. The
-corresponding C++ input types are `arma::Cube<double>` and, for counts,
-`arma::Cube<std::int64_t>`. Parameters are
-coordinate/category-by-feature matrices. A two-dimensional matrix or
-array is treated as observations by coordinates/categories for one
-feature: a singleton third dimension is added. Existing
-three-dimensional arrays keep their feature dimension.
+## Package usage
 
 ``` r
-simplex <- array(c(0.2, 0.3, 0.7, 0.7, 0.6, 0.2, 0.1, 0.1, 0.1),
-                 dim = c(3, 3, 1))
-fit_em(simplex, mvi_dirichlet())$parameters[[1]]$concentration
-#>      [,1]
-#> [1,] 3.32
-#> [2,] 4.06
-#> [3,] 1.27
-
-# A matrix denotes multiple observations of ONE simplex-valued feature.
-simplex_matrix <- simplex[, , 1]
-fit_em(simplex_matrix, mvi_dirichlet())$parameters[[1]]$concentration
-#> Converting 2D data to a 3 x 3 x 1 array (observations x coordinates/categories x features).
-#>      [,1]
-#> [1,] 3.32
-#> [2,] 4.06
-#> [3,] 1.27
-
-counts <- array(c(3, 1, 2, 4, 1, 0), dim = c(2, 3, 1))
-fit_em(counts, mvi_multinomial())$parameters[[1]]$probability
-#>         [,1]
-#> [1,] 0.36364
-#> [2,] 0.54545
-#> [3,] 0.09091
-fit_em(counts[, , 1], mvi_multinomial())$parameters[[1]]$probability
-#> Converting 2D data to a 2 x 3 x 1 array (observations x coordinates/categories x features).
-#>         [,1]
-#> [1,] 0.36364
-#> [2,] 0.54545
-#> [3,] 0.09091
-
-# Different data ranks and families can coexist across independent fits.
-array_fits <- fit_em_vec(
-  list(poisson = matrix(c(1, 3, 2), ncol = 1),
-       dirichlet = simplex, multinomial = counts),
-  list(mvi_poisson(), mvi_dirichlet(), mvi_multinomial())
-)
-vapply(array_fits, function(model) model$component_names[[1]], character(1))
-#>          poisson        dirichlet      multinomial 
-#>     "MviPoisson"   "MviDirichlet" "MviMultinomial"
+library(RcppEM)
 ```
 
-Coordinates of each Dirichlet feature must be positive and sum to one.
-Multinomial totals are inferred separately for each observation and
-feature; do not supply N. Each feature’s coordinates are dependent by
-construction.
+### Fitting a mixture model
 
-Full-covariance Gaussian is implemented. Joint lognormal and Student t
-are natural future extensions with covariance/scatter matrices.
-Dirichlet and multinomial already have structured singular covariance
-within each feature. Cauchy has no finite covariance. Other correlated
-families need an explicit joint model (for example, a shared latent
-variable or copula); adding an unrestricted covariance matrix to an
-independent-feature PDF is insufficient.
-
-## Binomial and Bernoulli mixtures
-
-Rows are observations; columns are features. N can be a scalar shared by
-all cells, a vector with one count per feature shared across
-observations, or a matrix of the same size as X. Binomial components
-require N explicitly. For binary data, use mvi_bernoulli() without N:
+The following examples use Bernoulli and binomial components; see the
+component family tables above for the other available distributions.
+Rows are observations; columns are features. For binomial components, N
+can be a scalar shared by all cells, a vector with one count per feature
+shared across observations, or a matrix of the same size as X. Binomial
+components require N explicitly. For binary data, use mvi_bernoulli()
+without N:
 
 ``` r
 binary_fit <- fit_em(c(0, 1, 1, 0), mvi_bernoulli(prob_penalty = 0.5))
@@ -300,7 +220,30 @@ dist$prob_penalty
 #> [1] 0.5
 ```
 
-## Gaussian mixtures and component lists
+### More distribution families
+
+For example, gamma and negative binomial components can estimate or fix
+their shape or size per feature:
+
+``` r
+gamma_fit <- fit_em(c(0.2, 0.4, 1, 3, 5), mvi_gamma())
+#> Converting data vector to a 5 x 1 matrix (observations x features).
+gamma_fit$parameters[[1]]$shape
+#>        [,1]
+#> [1,] 0.9437
+gamma_fit$parameters[[1]]$scale
+#>       [,1]
+#> [1,] 2.034
+
+fixed_gamma <- mvi_gamma(shape = c(2, 3))  # fixed shapes for two features
+fixed_nb <- mvi_negative_binomial(size = 4) # fixed size shared across features
+beta_component <- methods::new(MviBeta, 1000) # direct module construction
+```
+
+### Covariance and mixed component families
+
+Gaussian components illustrate full and diagonal covariance, as well as
+how a list can specify the individual components of one model.
 
 ``` r
 X <- rbind(c(-3, -2), c(-2, -3), c(2, 3), c(3, 2))
@@ -355,7 +298,7 @@ A user-defined continuous component can likewise be mixed with a
 Gaussian. Directly combining a binomial PMF with a Gaussian PDF is
 rejected because their probability measures differ.
 
-## Independent models from lists
+### Independent models from lists
 
 The outer list represents independent models. Each entry in
 distributions can itself be a component list for one model.
@@ -390,7 +333,75 @@ Iteration over models occurs serially in C++. Output preserves input
 order and names. NULL weights mean all ones for that model. Errors
 identify the failing model index.
 
-## Initialization and diagnostics
+### Simplex and category-count arrays
+
+Dirichlet, multinomial and Dirichlet-multinomial data have three
+dimensions: **observation × coordinate/category × feature**. The
+corresponding C++ input types are `arma::Cube<double>` and, for counts,
+`arma::Cube<std::int64_t>`. Parameters are
+coordinate/category-by-feature matrices. A two-dimensional matrix or
+array is treated as observations by coordinates/categories for one
+feature: a singleton third dimension is added. Existing
+three-dimensional arrays keep their feature dimension.
+
+``` r
+simplex <- array(c(0.2, 0.3, 0.7, 0.7, 0.6, 0.2, 0.1, 0.1, 0.1),
+                 dim = c(3, 3, 1))
+fit_em(simplex, mvi_dirichlet())$parameters[[1]]$concentration
+#>      [,1]
+#> [1,] 3.32
+#> [2,] 4.06
+#> [3,] 1.27
+
+# A matrix denotes multiple observations of ONE simplex-valued feature.
+simplex_matrix <- simplex[, , 1]
+fit_em(simplex_matrix, mvi_dirichlet())$parameters[[1]]$concentration
+#> Converting 2D data to a 3 x 3 x 1 array (observations x coordinates/categories x features).
+#>      [,1]
+#> [1,] 3.32
+#> [2,] 4.06
+#> [3,] 1.27
+
+counts <- array(c(3, 1, 2, 4, 1, 0), dim = c(2, 3, 1))
+fit_em(counts, mvi_multinomial())$parameters[[1]]$probability
+#>         [,1]
+#> [1,] 0.36364
+#> [2,] 0.54545
+#> [3,] 0.09091
+fit_em(counts[, , 1], mvi_multinomial())$parameters[[1]]$probability
+#> Converting 2D data to a 2 x 3 x 1 array (observations x coordinates/categories x features).
+#>         [,1]
+#> [1,] 0.36364
+#> [2,] 0.54545
+#> [3,] 0.09091
+
+# Different data ranks and families can coexist across independent fits.
+array_fits <- fit_em_vec(
+  list(poisson = matrix(c(1, 3, 2), ncol = 1),
+       dirichlet = simplex, multinomial = counts),
+  list(mvi_poisson(), mvi_dirichlet(), mvi_multinomial())
+)
+paste(names(array_fits),
+      vapply(array_fits, function(model) model$component_names[[1]], character(1)),
+      sep = ": ")
+#> [1] "poisson: MviPoisson"         "dirichlet: MviDirichlet"
+#> [3] "multinomial: MviMultinomial"
+```
+
+Coordinates of each Dirichlet feature must be positive and sum to one.
+Multinomial totals are inferred separately for each observation and
+feature; do not supply N. Each feature’s coordinates are dependent by
+construction.
+
+Full-covariance Gaussian is implemented. Joint lognormal and Student t
+are natural future extensions with covariance/scatter matrices.
+Dirichlet and multinomial already have structured singular covariance
+within each feature. Cauchy has no finite covariance. Other correlated
+families need an explicit joint model (for example, a shared latent
+variable or copula); adding an unrestricted covariance matrix to an
+independent-feature PDF is insufficient.
+
+### Initialization and diagnostics
 
 By default, Armadillo k-means produces initial assignments on
 positive-weight observations. Binomial clustering uses observed
