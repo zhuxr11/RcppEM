@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 14:11:19.315165<br /> **Compiled**: 2026-12-05
-14:12:15.254832
+**Modified**: 2026-12-05 16:14:59.34<br /> **Compiled**: 2026-12-05
+16:18:34.153431
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -597,11 +597,22 @@ modification.
 
 ## Conjugate-prior penalties
 
-Bernoulli, binomial, geometric and negative binomial accept
-`prob_penalty` for a symmetric Beta prior on success probability.
-Multinomial uses the same option for a symmetric Dirichlet prior on
-category probabilities. A strength of 0.5 means prior
-shape/concentration 1.5. Zero disables the prior.
+The following components accept `prob_penalty` to regularize
+probabilities:
+
+| Prior | Component | Constructor | Penalized parameter |
+|----|----|----|----|
+| Symmetric Beta | Bernoulli | `mvi_bernoulli()` | Success probability |
+| Symmetric Beta | Binomial | `mvi_binomial()` | Success probability |
+| Symmetric Beta | Geometric | `mvi_geometric()` | Success probability |
+| Symmetric Beta | Negative binomial | `mvi_negative_binomial()` | Success probability, conditional on size |
+| Symmetric Dirichlet | Multinomial | `mvi_multinomial()` | Category probabilities |
+
+For strength `r` supplied as `prob_penalty`, the Beta prior has both
+shapes `r+1`; the Dirichlet prior has concentration `r+1` for each
+category. A strength of 0.5 therefore gives shape/concentration 1.5,
+while zero disables the penalty. The negative binomial stores mean and
+size; its success probability is `size / (size + mean)`.
 
 Gamma penalties use one nonnegative strength `r`: the prior has shape
 `1 + r`, rate `r`, and mode 1 in the named parameter. For Poisson, the
