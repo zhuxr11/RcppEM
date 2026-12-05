@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 16:14:59.34<br /> **Compiled**: 2026-12-05
-16:18:34.153431
+**Modified**: 2026-12-05 16:33:33.11025<br /> **Compiled**: 2026-12-05
+16:34:16.184489
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -597,16 +597,14 @@ modification.
 
 ## Conjugate-prior penalties
 
-The following components accept `prob_penalty` to regularize
-probabilities:
+Bernoulli, binomial, geometric and negative binomial use symmetric Beta
+priors; multinomial uses a symmetric Dirichlet prior.
 
-| Prior | Component | Constructor | Penalized parameter |
-|----|----|----|----|
-| Symmetric Beta | Bernoulli | `mvi_bernoulli()` | Success probability |
-| Symmetric Beta | Binomial | `mvi_binomial()` | Success probability |
-| Symmetric Beta | Geometric | `mvi_geometric()` | Success probability |
-| Symmetric Beta | Negative binomial | `mvi_negative_binomial()` | Success probability, conditional on size |
-| Symmetric Dirichlet | Multinomial | `mvi_multinomial()` | Category probabilities |
+| Argument | Families | Penalized parameter |
+|----|----|----|
+| `prob_penalty` | Bernoulli, binomial, geometric | Success probability |
+| `prob_penalty` | Negative binomial | Success probability, conditional on size |
+| `prob_penalty` | Multinomial | Category probabilities |
 
 For strength `r` supplied as `prob_penalty`, the Beta prior has both
 shapes `r+1`; the Dirichlet prior has concentration `r+1` for each
