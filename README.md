@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 16:52:50.675243<br /> **Compiled**: 2026-12-05
-16:53:33.731947
+**Modified**: 2026-12-05 21:17:11.723497<br /> **Compiled**: 2026-12-05
+21:19:28.690544
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -147,9 +147,6 @@ fit_em_vec(), and fixed() for whole parameter blocks. Half-family
 locations are zero; inverse chi-squared uses the unscaled inverse law.
 See help(“RcppEM-extraDistr”) for definitions, restrictions and
 derivations.
-
-The repository’s [implementation checklist](EXTRADISTR-CHECKLIST.md)
-records the audit, test status and remaining candidates.
 
 ## Package usage
 

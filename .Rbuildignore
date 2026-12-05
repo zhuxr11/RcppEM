@@ -11,5 +11,5 @@
 ^RcppEM\.Rcheck$
 ^README\.Rmd$
 
-^EXTRADISTR-CHECKLIST\.md$
 ^\.github$
+^cran-comments\.md$

@@ -1,6 +1,6 @@
 Package: RcppEM
 Type: Package
-Title: Efficient Implementation of Expectation-Maximization (EM) Algorithm for Finite Mixture Models with Rcpp
+Title: Efficient Implementation of Expectation-Maximization (EM) Algorithm for Finite Mixture Models with 'Rcpp'
 Version: 0.1.0
 Authors@R: c(
     person(
@@ -9,7 +9,7 @@ Authors@R: c(
       role = c("aut", "cre")
     )
   )
-Description: Estimates finite mixture models using weighted expectation-maximization with extensible C++ component classes and in-place hooks. Provides binomial, Gaussian, Poisson, exponential, geometric, negative-binomial, lognormal, uniform, beta, gamma, chi-squared, Weibull, Student t, Cauchy, logistic, Dirichlet, multinomial, beta-binomial and Dirichlet-multinomial components, together with additional continuous families from 'extraDistr'. Supports component-specific constraints and optional conjugate-prior penalties, sample weights, clustering with fallback initialization, mixed-family models, independent fitting over lists, and public templated matrix and cube interfaces using 'Rcpp' and 'RcppArmadillo'.
+Description: Estimates finite mixture models using weighted expectation-maximization with extensible C++ component classes and in-place hooks. Provides binomial, Gaussian, Poisson, exponential, geometric, negative-binomial, lognormal, uniform, beta, gamma, chi-squared, Weibull, Student t, Cauchy, logistic, Dirichlet, multinomial, beta-binomial and Dirichlet-multinomial components, together with additional continuous families from 'extraDistr'. Supports component-specific constraints and optional conjugate-prior penalties, sample weights, clustering with fallback initialization, mixed-family models, independent fitting over lists, and public matrix and cube template interfaces using 'Rcpp' and 'RcppArmadillo'.
 License: GPL-3
 Encoding: UTF-8
 Imports: 

@@ -154,9 +154,6 @@ fit_em_vec(), and fixed() for whole parameter blocks. Half-family locations
 are zero; inverse chi-squared uses the unscaled inverse law. See
 help("RcppEM-extraDistr") for definitions, restrictions and derivations.
 
-The repository's [implementation checklist](EXTRADISTR-CHECKLIST.md) records
-the audit, test status and remaining candidates.
-
 ## Package usage
 
 ```{r library, eval=FALSE}
