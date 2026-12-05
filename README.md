@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 12:44:57.991417<br /> **Compiled**: 2026-12-05
-12:56:01.381362
+**Modified**: 2026-12-05 13:39:50.873337<br /> **Compiled**: 2026-12-05
+13:47:10.855171
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -112,17 +112,14 @@ these messages.
 Parameter updates use direct formulas, weighted-support extrema,
 augmented EM, or safeguarded Newton steps. Sequential blocks use newly
 updated values; beta and Dirichlet concentrations are updated jointly.
-There is no inner parameter-convergence loop. A native C++ port of
-stats::uniroot, with R’s copied numerical solver, is available for
-extensions. It makes no R function callbacks and needs no cbbinom
-dependency. RcppEM is licensed under GPL (\>= 2); upstream notices and
-the license text are installed with the package. Scale floors and
-shape/concentration caps are fixed model constraints, and their values
-matter. See the RcppEM-distributions help topic and individual class
-help for PDFs, score derivations, update equations, constraints and the
-audit of unimplemented R math-library families. Mathematical notation is
-kept in R help so this README remains readable without equation
-rendering.
+There is no inner parameter-convergence loop. RcppEM is licensed under
+GPL (\>= 2); upstream notices and the license text are installed with
+the package. Scale floors and shape/concentration caps are fixed model
+constraints, and their values matter. See the RcppEM-distributions help
+topic and individual class help for PDFs, score derivations, update
+equations, constraints and the audit of unimplemented R math-library
+families. Mathematical notation is kept in R help so this README remains
+readable without equation rendering.
 
 For example, shape or size can be estimated or fixed per feature:
 
@@ -986,8 +983,7 @@ source("tools/check-extensions.R")
 ```
 
 The family-specific help pages derive the densities and weighted
-parameter updates. Run tools/check-uniroot.R to compare the native
-solver against R, and tools/check-package.R for the complete package
+parameter updates. Run tools/check-package.R for the complete package
 check.
 
 Edit `README.Rmd` and regenerate `README.md` from the project root:

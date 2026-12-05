@@ -1,20 +1,8 @@
 #ifndef RCPPEM_NUMERICS_H
 #define RCPPEM_NUMERICS_H
-#include "uniroot.h"
+#include "core.h"
 namespace RcppEM {
 namespace detail {
-// EM callers select strict convergence and their own accuracy explicitly;
-// the public uniroot defaults and behavior remain those of stats::uniroot.
-template<class Function>
-inline double solve_root(const Function& f, double lower, double upper,
-                         double tolerance = 1e-10, int iterations = 200) {
-    UnirootOptions options;
-    options.check_convergence = true;
-    options.tolerance = tolerance;
-    options.max_iterations = iterations;
-    return uniroot_result(f, lower, upper, options).root;
-}
-
 // Evaluate returns objective, first derivative, and second derivative.
 // This is an explicit theta_new = theta_old - Q'/Q'' update with line search.
 template<class Evaluate>

@@ -27,17 +27,6 @@
 #' with damping as needed; this differs from obtaining the
 #' final MLE in one evaluation. The iteration index denotes the outer EM iteration that determines q.
 #'
-#' When a bracketed root is needed, the public native C++ functions
-#' \code{RcppEM::uniroot()} and \code{RcppEM::uniroot_result()} use R's copied
-#' zeroin numerical body and a C++ port of stats::uniroot control flow. They
-#' call only C++ functions. UnirootOptions exposes interval extension,
-#' supplied endpoint values, convergence checking, tolerance, maximum
-#' iterations and trace. Public defaults match R (tolerance \eqn{\epsilon^{1/4}}, where
-#' \eqn{\epsilon} is machine precision; \code{max_iterations = 1000},
-#' \code{extend_int = "no"}, and \code{check_convergence = false}).
-#' Current supplied families do not require this solver for parameter updates.
-#' It is available for downstream extensions. See [RcppEM-uniroot].
-#'
 #' Shape/size upper bounds and scale/variance lower bounds are fixed constraints
 #' on estimation, including supplied initial parameters. They prevent infinite
 #' concentration or collapsed components; changing a bound changes the model.
@@ -92,8 +81,6 @@
 #' covariance parameter to these independent-feature classes.
 #'
 #' @references
-#' \url{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/uniroot.html}
-#'
 #' \url{https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Distributions.html}
 #' @name RcppEM-distributions
 NULL
