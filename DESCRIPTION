@@ -1,6 +1,6 @@
 Package: RcppEM
 Type: Package
-Title: Efficient Implementation of Expectation-Maximization (EM) Algorithm for Mixture Models with Rcpp
+Title: Efficient Implementation of Expectation-Maximization (EM) Algorithm for Finite Mixture Models with Rcpp
 Version: 0.1.0
 Authors@R: c(
     person(
