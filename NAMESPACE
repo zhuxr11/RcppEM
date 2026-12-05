@@ -2,8 +2,9 @@
 
 export(MviBernoulli, MviLaplace, MviHalfNormal, MviHalfT, MviHalfCauchy, MviRayleigh, MviWald, MviPareto, MviPower, MviGumbel, MviKumaraswamy, MviInverseGamma, MviInverseChiSquared, MviFrechet, MviBetaPrime)
 export(MviBetaBinomial, MviDirichletMultinomial)
-export(MviBinomial, MvGaussian, MviGaussian, ArmadilloKMeans, MviPoisson, MviExponential, MviLogNormal, MviUniform, MviBeta, MviGamma, MviChiSquared, MviWeibull, MviNegativeBinomial, MviGeometric, MviStudentT, MviCauchy, MviLogistic, MviDirichlet, MviMultinomial)
+export(MviBinomial, MvGaussian, MviGaussian, ArmadilloKMeans, ClusterRKMeans, MviPoisson, MviExponential, MviLogNormal, MviUniform, MviBeta, MviGamma, MviChiSquared, MviWeibull, MviNegativeBinomial, MviGeometric, MviStudentT, MviCauchy, MviLogistic, MviDirichlet, MviMultinomial)
 export(armadillo_kmeans)
+export(cluster_r_kmeans)
 export(fit_em)
 export(fit_em_vec)
 export(fixed)

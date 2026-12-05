@@ -247,9 +247,13 @@ inline ClusteringResult initialize_assignments(const arma::mat& x,
         require(out.probabilities.n_elem == 0, "Failed clustering must not return soft assignments.");
         return out;
     }
-    validate_responsibilities(out.probabilities, positive.n_elem, k);
-    arma::mat full(w.n_elem, k, arma::fill::ones);
-    full /= static_cast<double>(k);
+    const arma::uword selected = out.probabilities.n_cols;
+    const bool selecting = control.clustering && control.clustering->selects_k();
+    require(selected > 0 && (selecting ? selected <= k : selected == k),
+            "Clustering returned an invalid number of components.");
+    validate_responsibilities(out.probabilities, positive.n_elem, selected);
+    arma::mat full(w.n_elem, selected, arma::fill::ones);
+    full /= static_cast<double>(selected);
     full.rows(positive) = out.probabilities;
     out.probabilities = std::move(full);
     return out;
@@ -297,14 +301,24 @@ inline double expectation(const Data<Array>& data, const Components<Array, Param
 }
 
 template<class Array, class Param = Parameters>
-Result<Param> fit_em(const Data<Array>& data, const Components<Array, Param>& components,
+Result<Param> fit_em(const Data<Array>& data, const Components<Array, Param>& supplied_components,
         const arma::Col<double>& weights = arma::Col<double>(), const Control& control = Control(),
         const std::optional<Initial<Param>>& initial = std::nullopt,
         const Hooks<Array, Param>& hooks = Hooks<Array, Param>(),
         const std::function<void()>& interrupt = std::function<void()>()) {
     validate_control(control);
-    const arma::uword n = data.x.n_rows, k = components.size();
+    Components<Array, Param> components = supplied_components;
+    const arma::uword n = data.x.n_rows;
+    arma::uword k = components.size();
     require(n > 0 && k > 0, "Data and components must be nonempty.");
+    const bool selecting = control.clustering && control.clustering->selects_k();
+    if (selecting) {
+        require(!initial && control.initialization == "kmeans",
+                "K selection requires k-means initialization and no supplied initial parameters.");
+        for (const auto& component : components)
+            require(component == components.front(),
+                    "K selection requires copies of the same component object.");
+    }
     const arma::vec w = validate_weights(weights, n);
     Result<Param> out;
     for (const auto& component : components) {
@@ -329,6 +343,9 @@ Result<Param> fit_em(const Data<Array>& data, const Components<Array, Param>& co
         out.initialization_message = initialization.message;
         out.clustering_attempts = initialization.attempts;
         if (initialization.success) {
+            k = initialization.probabilities.n_cols;
+            components.resize(k);
+            out.component_names.resize(k);
             arma::mat q = initialization.probabilities;
             q.each_col() %= w;
             out.alpha = arma::sum(q, 0).t() / arma::accu(w);

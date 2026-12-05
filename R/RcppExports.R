@@ -43,7 +43,8 @@
 #'   a list of component objects for one mixture. Components must describe the
 #'   same observations relative to the same probability measure.
 #' @param K Number of mixture components. NULL means one for a single object,
-#'   or the length of a component list.
+#'   or the length of a component list. With [ClusterRKMeans], K is the
+#'   maximum number of components considered.
 #' @param weights Nonnegative, finite double sample weights, one per row.
 #'   NULL means all ones. At least one weight must be positive.
 #' @param N For binomial components, nonnegative integer-valued trial counts:
@@ -63,7 +64,7 @@
 #' @param hooks NULL, or an owning external pointer created in C++ with
 #'   RcppEM::hooks_handle(). See [RcppEM-extension] for in-place hook signatures.
 #' @param clustering NULL for default Armadillo k-means, or an
-#'   [ArmadilloKMeans] object/custom clustering handle. Used only with
+#'   [ArmadilloKMeans], [ClusterRKMeans], or custom clustering handle. Used only with
 #'   kmeans initialization; its settings override clustering_iterations.
 #'
 #' @section General mixture model:

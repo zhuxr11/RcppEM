@@ -31,7 +31,8 @@ a list of component objects for one mixture. Components must describe the
 same observations relative to the same probability measure.}
 
 \item{K}{Number of mixture components. NULL means one for a single object,
-or the length of a component list.}
+or the length of a component list. With \link{ClusterRKMeans}, K is the
+maximum number of components considered.}
 
 \item{weights}{Nonnegative, finite double sample weights, one per row.
 NULL means all ones. At least one weight must be positive.}
@@ -57,7 +58,7 @@ initialization_smoothing = 0.01, seed = 1. initialization can also be
 RcppEM::hooks_handle(). See \link{RcppEM-extension} for in-place hook signatures.}
 
 \item{clustering}{NULL for default Armadillo k-means, or an
-\link{ArmadilloKMeans} object/custom clustering handle. Used only with
+\link{ArmadilloKMeans}, \link{ClusterRKMeans}, or custom clustering handle. Used only with
 kmeans initialization; its settings override clustering_iterations.}
 }
 \value{

@@ -22,6 +22,8 @@ struct ClusteringResult {
 class Clustering {
 public:
     virtual ~Clustering() = default;
+    // A selecting strategy treats k as an upper bound.
+    virtual bool selects_k() const { return false; }
     // Rows are positive-weight observations, columns are clustering coordinates.
     virtual ClusteringResult cluster(const arma::mat& x, arma::uword k,
                                      std::uint64_t seed) const = 0;

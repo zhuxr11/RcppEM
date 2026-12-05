@@ -63,3 +63,45 @@ armadillo_kmeans <- function(max_iterations = 30L, retries = 3L,
   methods::new(ArmadilloKMeans, as.integer(max_iterations), as.integer(retries),
                seed_mode, smoothing)
 }
+#' Select a cluster count using ClusterR k-means
+#'
+#' ClusterR's AIC or BIC criterion is evaluated for each feasible cluster count
+#' from one to `K`; the smallest score determines the number of EM components.
+#' Supply one distribution object, and omit `initial`. A list of distinct
+#' components has a fixed count and cannot be used with this strategy.
+#'
+#' @param criterion Either `"AIC"` or `"BIC"`.
+#' @param max_iterations Positive limit on each ClusterR k-means run.
+#' @param starts Positive number of starting configurations per count.
+#' @param smoothing Responsibility smoothing in [0, 1).
+#' @details For n positive-weight observations in d clustering coordinates,
+#'   ClusterR defines these scores as WCSS + 2*d*k and WCSS + log(n)*d*k,
+#'   respectively. WCSS is within-cluster squared error. These are ClusterR's
+#'   k-means criteria, not the AIC or BIC of the fitted mixture likelihood;
+#'   they depend on the scale of the clustering coordinates. Clustering ignores
+#'   the magnitudes of positive weights; the subsequent EM fit uses them.
+#'   ClusterR requires K <= n - 2 when K > 1. Counts exceeding the number of
+#'   distinct observations cannot yield nonempty k-means groups and are skipped
+#'   with a warning. Failed candidate counts are also reported with a warning.
+#'   The one-cluster result is computed directly. Ties choose the smaller count.
+#'   Initial centers use the fit's seed and the user's R RNG state is preserved.
+#' @return A ClusterRKMeans Rcpp module object.
+#' @name ClusterRKMeans
+#' @aliases Rcpp_ClusterRKMeans-class
+#' @seealso [ArmadilloKMeans], [fit_em()]
+#' @examples
+#' x <- matrix(c(-5, -4.8, -4.6, 4.6, 4.8, 5), ncol = 1)
+#' fit <- fit_em(x, mvi_gaussian(), K = 3,
+#'               clustering = cluster_r_kmeans("BIC"))
+#' length(fit$alpha)
+#' @export
+cluster_r_kmeans <- function(criterion = c("BIC", "AIC"),
+                             max_iterations = 200L, starts = 3L, smoothing = 0.01) {
+  criterion <- match.arg(criterion)
+  stopifnot(length(max_iterations) == 1L, is.finite(max_iterations),
+            max_iterations >= 1, max_iterations <= .Machine$integer.max,
+            max_iterations == floor(max_iterations), length(starts) == 1L,
+            is.finite(starts), starts >= 1, starts <= .Machine$integer.max,
+            starts == floor(starts))
+  methods::new(ClusterRKMeans, as.integer(max_iterations), as.integer(starts), criterion, smoothing)
+}

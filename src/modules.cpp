@@ -1,3 +1,4 @@
+#include "clusterr_clustering.h"
 #include <RcppEM/r_interface.h>
 
 RCPP_MODULE(RcppEM_distributions) {
@@ -181,6 +182,9 @@ RCPP_MODULE(RcppEM_distributions) {
         .constructor()
         .constructor<double>()
         .method("pointer", &RcppEM::MviBetaPrimeModule::pointer);
+    class_<RcppEM::ClusterRKMeansModule>("ClusterRKMeans")
+        .constructor<int, int, std::string, double>()
+        .method("pointer", &RcppEM::ClusterRKMeansModule::pointer);
     class_<ArmadilloKMeansModule>("ArmadilloKMeans")
         .constructor()
         .constructor<int, int, std::string, double>()
