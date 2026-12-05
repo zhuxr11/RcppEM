@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-04 23:13:52.806858<br /> **Compiled**: 2026-12-04
-23:14:29.529719
+**Modified**: 2026-12-05 11:47:12.404274<br /> **Compiled**: 2026-12-05
+11:58:17.491362
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -78,7 +78,6 @@ these messages.
 
 | Class | R constructor | Estimated parameters | Update |
 |----|----|----|----|
-| MviBernoulli | mvi_bernoulli() | probability | Closed form; no N required |
 | MviBinomial | mvi_binomial() | probability | Closed form; explicit N required |
 | MvGaussian / MviGaussian | mv_gaussian() / mvi_gaussian() | mean, full / diagonal covariance | Closed form with eigenvalue constraint |
 | MviPoisson | mvi_poisson() | lambda | Closed form |
@@ -850,7 +849,7 @@ public:
 };
 
 // [[Rcpp::export]]
-SEXP make_mixing_prior_hooks(double pseudocount = 0.5) {
+Rcpp::RObject make_mixing_prior_hooks(double pseudocount = 0.5) {
     return RcppEM::hooks_handle(
         std::make_shared<DirichletMixingHooks>(pseudocount));
 }
