@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 13:39:50.873337<br /> **Compiled**: 2026-12-05
-13:47:10.855171
+**Modified**: 2026-12-05 14:11:19.315165<br /> **Compiled**: 2026-12-05
+14:12:15.254832
 
 RcppEM estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with Rcpp and
@@ -113,13 +113,13 @@ Parameter updates use direct formulas, weighted-support extrema,
 augmented EM, or safeguarded Newton steps. Sequential blocks use newly
 updated values; beta and Dirichlet concentrations are updated jointly.
 There is no inner parameter-convergence loop. RcppEM is licensed under
-GPL (\>= 2); upstream notices and the license text are installed with
-the package. Scale floors and shape/concentration caps are fixed model
-constraints, and their values matter. See the RcppEM-distributions help
-topic and individual class help for PDFs, score derivations, update
-equations, constraints and the audit of unimplemented R math-library
-families. Mathematical notation is kept in R help so this README remains
-readable without equation rendering.
+GPL-3; the license text is installed with the package. Scale floors and
+shape/concentration caps are fixed model constraints, and their values
+matter. See the RcppEM-distributions help topic and individual class
+help for PDFs, score derivations, update equations, constraints and the
+audit of unimplemented R math-library families. Mathematical notation is
+kept in R help so this README remains readable without equation
+rendering.
 
 For example, shape or size can be estimated or fixed per feature:
 

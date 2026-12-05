@@ -121,8 +121,8 @@ use suppressMessages() around a fit to silence these messages.
 Parameter updates use direct formulas, weighted-support extrema, augmented EM,
 or safeguarded Newton steps. Sequential blocks use newly updated values; beta
 and Dirichlet concentrations are updated jointly. There is no inner parameter-convergence
-loop. RcppEM is licensed under GPL (>= 2); upstream notices and
-the license text are installed with the package. Scale floors and
+loop. RcppEM is licensed under GPL-3; the license text is installed with the
+package. Scale floors and
 shape/concentration caps are fixed model constraints, and their values matter.
 See the RcppEM-distributions help topic and individual class help for PDFs,
 score derivations, update equations, constraints and the audit of unimplemented
