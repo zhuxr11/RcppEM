@@ -12,7 +12,7 @@ mvi_inverse_chisquared(max_df = 1e+06)
 \item{max_df}{Upper bound on df; must lie between 1 and 1e10.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature inverse chisquared components

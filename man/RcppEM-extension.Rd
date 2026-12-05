@@ -2,11 +2,11 @@
 % Please edit documentation in R/extension.R
 \name{RcppEM-extension}
 \alias{RcppEM-extension}
-\title{Extend RcppEM from C++}
+\title{Extend 'RcppEM' from C++}
 \description{
 Public templates, abstract interfaces, concrete components, and hooks are
 available in \code{<RcppEM.h>}. Downstream packages should declare
-\code{LinkingTo: RcppEM, Rcpp, RcppArmadillo, extraDistr}, import RcppEM so its DLL is
+\code{LinkingTo: RcppEM, Rcpp, RcppArmadillo, extraDistr}, import 'RcppEM' so its DLL is
 loaded for generated callable wrappers, and compile with C++17. Standalone
 sourceCpp files can use \code{// [[Rcpp::depends(RcppEM, RcppArmadillo, extraDistr)]]}.
 }
@@ -51,7 +51,7 @@ All concrete distribution methods remain virtual.
 Additional scalar classes in \link{RcppEM-extraDistr} batch their density calls
 through virtual native_log_density(). Override that method or log_density()
 when changing a density; scalar_log_density() is a convenience wrapper.
-Their headers also require extraDistr, and its namespace must be available
+Their headers also require 'extraDistr', and its namespace must be available
 at runtime for the registered C++ callables.
 }
 
@@ -139,7 +139,7 @@ A matching optimization update remains the implementer's responsibility.
 
 \section{R adapters and exported functions}{
 
-Rcpp Modules expose the concrete built-in classes. For a custom matrix- or cube-based
+'Rcpp' Modules expose the concrete built-in classes. For a custom matrix- or cube-based
 component, expose a method named pointer() returning
 \code{component_handle(std::make_shared<MyComponent>(...))}.
 This owns the full derived object and preserves virtual dispatch.

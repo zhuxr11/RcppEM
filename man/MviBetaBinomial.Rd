@@ -12,7 +12,7 @@ mvi_beta_binomial(max_conc = 1e+06)
 \item{max_conc}{Upper bound on \eqn{a+b} (\code{shape1 + shape2}) for each feature.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature beta-binomial mixture components

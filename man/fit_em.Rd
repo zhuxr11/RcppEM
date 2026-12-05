@@ -93,10 +93,10 @@ Dirichlet-distributed; see the mixing-proportion prior below.
 }
 \details{
 This implementation follows the latent-indicator formulation described in
-the original RcppEM
+the original 'RcppEM'
 methylation-haplotype derivation, generalized to arbitrary component
 distributions. CelFiE (Caggiano et al., 2021) is an example of this EM
-formulation in methylation-based cell-type decomposition; RcppEM does not
+formulation in methylation-based cell-type decomposition; 'RcppEM' does not
 reproduce CelFiE's reference-panel or multi-individual model.
 }
 \section{General mixture model}{

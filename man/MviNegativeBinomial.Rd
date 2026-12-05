@@ -17,7 +17,7 @@ mvi_negative_binomial(size = NULL, max_size = 1e+06, prob_penalty = 0)
 on success probability \eqn{p=r/(r+\mu)}, where \eqn{r} is \code{size} and \eqn{\mu} is \code{mean}. Zero disables this term.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature negative-binomial components

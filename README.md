@@ -16,13 +16,13 @@ stats](https://cranlogs.r-pkg.org/badges/grand-total/RcppEM)](https://CRAN.R-pro
 coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.codecov.io/gh/zhuxr11/RcppEM)
 <!-- badges: end -->
 
-**Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-05 23:02:44.602493<br /> **Compiled**: 2026-12-05
-23:03:23.695878
+**Package**: ‘RcppEM’ 0.1.0<br /> **Author**: Xiurui Zhu<br />
+**Modified**: 2026-12-06 01:02:07<br /> **Compiled**: 2026-12-06
+01:02:32
 
-RcppEM estimates finite mixture models with weighted
-expectation-maximization, implemented in C++ with Rcpp and
-RcppArmadillo.
+‘RcppEM’ estimates finite mixture models with weighted
+expectation-maximization, implemented in C++ with ‘Rcpp’ and
+‘RcppArmadillo’.
 
 It provides:
 
@@ -46,7 +46,7 @@ It provides:
 
 ## Build and install
 
-From the project root, use the project’s renv environment:
+From the project root, use the project’s ‘renv’ environment:
 
 ``` r
 renv::restore()
@@ -63,7 +63,7 @@ on Windows, or the matching Rtools release for newer R versions). The
 lockfile records runtime dependencies under the project’s explicit
 snapshot policy. Development and suggested packages are installed
 separately and are not version-pinned by this lockfile. Older R versions
-may need compatible releases of development tools. testthat is a
+may need compatible releases of development tools. ‘testthat’ is a
 suggested dependency with minimum version 3.0.0. Use renv::status() to
 check the dependencies tracked by the lockfile.
 
@@ -112,7 +112,7 @@ these messages.
 Parameter updates use direct formulas, weighted-support extrema,
 augmented EM, or safeguarded Newton steps. Sequential blocks use newly
 updated values; beta and Dirichlet concentrations are updated jointly.
-There is no inner parameter-convergence loop. RcppEM is licensed under
+There is no inner parameter-convergence loop. ‘RcppEM’ is licensed under
 GPL-3; the license text is installed with the package. Scale floors and
 shape/concentration caps are fixed model constraints, and their values
 matter. See the RcppEM-distributions help topic and individual class
@@ -121,12 +121,12 @@ audit of unimplemented R math-library families. Mathematical notation is
 kept in R help so this README remains readable without equation
 rendering.
 
-## Additional distributions from extraDistr
+## Additional distributions from ‘extraDistr’
 
-The extraDistr C++ interface supplies vectorized density functions.
-RcppEM batches these calls by feature and implements the weighted
+The ‘extraDistr’ C++ interface supplies vectorized density functions.
+‘RcppEM’ batches these calls by feature and implements the weighted
 parameter updates in C++. Runtime and build dependencies include
-extraDistr 1.10.0.5 or newer.
+‘extraDistr’ 1.10.0.5 or newer.
 
 | Families | Constructors | Updates |
 |----|----|----|
@@ -148,11 +148,11 @@ locations are zero; inverse chi-squared uses the unscaled inverse law.
 See help(“RcppEM-extraDistr”) for definitions, restrictions and
 derivations.
 
-## Rcpp module registration
+## ‘Rcpp’ module registration
 
 For maintainers extending the R interface, `src/modules.cpp` invokes the
-registration functions below. Each file registers the listed Rcpp Module
-classes:
+registration functions below. Each file registers the listed ‘Rcpp’
+Module classes:
 
 | Source file | Registered classes |
 |----|----|
@@ -227,7 +227,8 @@ Both Bernoulli and binomial use `prob_penalty` for a symmetric beta
 prior coefficient. Zero requests maximum likelihood. A value of 0.5
 corresponds to a Beta(1.5, 1.5) prior.
 
-Concrete classes can also be constructed directly through Rcpp Modules:
+Concrete classes can also be constructed directly through ‘Rcpp’
+Modules:
 
 ``` r
 dist <- methods::new(MviBinomial, 0.5)
@@ -445,7 +446,7 @@ fit$initialization
 #> [1] ""
 ```
 
-For an automatic count, opt into ClusterR k-means and give `K` as the
+For an automatic count, opt into ‘ClusterR’ k-means and give `K` as the
 maximum:
 
 ``` r
@@ -456,11 +457,11 @@ length(selected$alpha)
 #> [1] 3
 ```
 
-ClusterR scores each feasible count using within-cluster squared error
+‘ClusterR’ scores each feasible count using within-cluster squared error
 plus `2 * d * k` (AIC) or `log(n) * d * k` (BIC). These are
 scale-dependent k-means scores, not mixture-model likelihood AIC or BIC.
 Positive-weight rows are clustered without weighting; their weights are
-used by EM. For `K > 1`, ClusterR requires at least `K + 2`
+used by EM. For `K > 1`, ‘ClusterR’ requires at least `K + 2`
 positive-weight rows. Count selection accepts one distribution object
 and no supplied initial parameters. Counts above the number of distinct
 rows or failed candidates are skipped with a warning.
@@ -522,7 +523,7 @@ PKG_LIBS = $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
 ```
 
 The sourceCpp example below obtains its compiler and library settings
-through the RcppArmadillo dependency annotation.
+through the ‘RcppArmadillo’ dependency annotation.
 
 The typed core supports `arma::Mat<T>` and `arma::Cube<T>`. Observations
 occupy the first axis and features the last; the middle cube axis holds
@@ -865,7 +866,7 @@ objective used for convergence, omitting the constant normalizing term.
 The component parameter updates remain those of their families.
 
 Save this C++ code as `mixing_prior_hooks.cpp` and compile it with
-`Rcpp::sourceCpp("mixing_prior_hooks.cpp")` after loading RcppEM. Here
+`Rcpp::sourceCpp("mixing_prior_hooks.cpp")` after loading ‘RcppEM’. Here
 the Rmd C++ engine compiles it directly.
 
 ``` cpp
@@ -1008,7 +1009,7 @@ decomposition of circulating cell-free DNA with
 CelFiE](https://doi.org/10.1038/s41467-021-22901-x). Nature
 Communications 12, 2717.
 
-RcppEM generalizes the latent-component EM formulation; it is not an
+‘RcppEM’ generalizes the latent-component EM formulation; it is not an
 implementation of CelFiE’s full reference-panel model.
 
 ## Development checks
@@ -1029,7 +1030,7 @@ rmarkdown::render("README.Rmd")
 ```
 
 Rendering executes the R examples and compiles the C++ chunk, so it
-requires a built or buildable package checkout, `knitr`, `rmarkdown`,
+requires a built or buildable package checkout, ‘knitr’, ‘rmarkdown’,
 Pandoc (included with RStudio), and the C++17 toolchain described above.
 The hidden loading chunk uses `pkgload::load_all()` to load the current
 source tree. Installation commands, interactive help calls, and the

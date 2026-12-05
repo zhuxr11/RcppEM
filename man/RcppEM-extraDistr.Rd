@@ -2,13 +2,13 @@
 % Please edit documentation in R/extra-families.R
 \name{RcppEM-extraDistr}
 \alias{RcppEM-extraDistr}
-\title{Additional component families from extraDistr}
+\title{Additional component families from 'extraDistr'}
 \description{
 These families use the public vectorized C++ density wrappers installed by
-extraDistr. Likelihood calls are batched by feature. The wrappers resolve
+'extraDistr'. Likelihood calls are batched by feature. The wrappers resolve
 registered DLL callables (and perform first-use R signature validation);
 they are not scalar R math-library functions. Weighted parameter updates
-run in RcppEM C++ without R optimizer callbacks or inner convergence loops.
+run in 'RcppEM' C++ without R optimizer callbacks or inner convergence loops.
 }
 \details{
 The equations use q for sample-weighted responsibilities and

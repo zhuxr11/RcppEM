@@ -18,7 +18,7 @@ Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
 the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
-An Rcpp module object with a read-only min_eigenvalue property
+An 'Rcpp' module object with a read-only min_eigenvalue property
 and an owning pointer() handle method.
 }
 \description{

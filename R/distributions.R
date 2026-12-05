@@ -1,6 +1,6 @@
 #' Independent-feature multivariate binomial components
 #'
-#' Construct a reusable C++ binomial component through Rcpp Modules.
+#' Construct a reusable C++ binomial component through 'Rcpp' Modules.
 #' Use \code{mvi_binomial(prob_penalty)} or construct the module class directly
 #' with \code{methods::new(MviBinomial, prob_penalty)}. The class stores
 #' hyperparameters only; fitting does not modify it.
@@ -69,10 +69,10 @@
 #' use the C++ function \code{R::dbinom} for counts up to \eqn{2^{53}-1}.
 #' Larger typed integer counts use a long-double Stirling/deviance calculation,
 #' preserving the integer difference N - X before conversion. Its precision
-#' depends on the platform's long-double representation. A bit64 integer64
+#' depends on the platform's long-double representation. A 'bit64' integer64
 #' object is not interpreted as an ordinary numeric matrix.
 #'
-#' @return A concrete Rcpp module object with a read-only \code{prob_penalty} property.
+#' @return A concrete 'Rcpp' module object with a read-only \code{prob_penalty} property.
 #'   Its pointer() method returns an owning C++ handle for the fitting wrappers.
 #'   External pointers are session-local; reconstruct objects after
 #'   serialization rather than reusing saved pointer values.
@@ -93,7 +93,7 @@ mvi_binomial <- function(prob_penalty = 0) {
 
 #' Multivariate Gaussian components with full covariance
 #'
-#' Construct a reusable C++ Gaussian component through Rcpp Modules.
+#' Construct a reusable C++ Gaussian component through 'Rcpp' Modules.
 #' Use \code{mv_gaussian(min_eigenvalue)} or directly construct the module
 #' class with \code{methods::new(MvGaussian, min_eigenvalue)}.
 #' Each component estimates correlations among features.
@@ -155,7 +155,7 @@ mvi_binomial <- function(prob_penalty = 0) {
 #' contain too little information; a positive eigenvalue bound prevents this.
 #' The bound depends on measurement units, so rescaling data may be appropriate.
 #'
-#' @return A concrete Rcpp module object with a read-only min_eigenvalue
+#' @return A concrete 'Rcpp' module object with a read-only min_eigenvalue
 #'   property and an owning pointer() handle method.
 #' @name MvGaussian
 #' @aliases Rcpp_MvGaussian-class

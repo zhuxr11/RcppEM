@@ -14,7 +14,7 @@ maximum likelihood. A positive value gives MAP estimation with independent
 \eqn{\mathrm{Beta}(r+1,r+1)} priors.}
 }
 \value{
-An Rcpp module object with a read-only \code{prob_penalty} property and owning
+An 'Rcpp' module object with a read-only \code{prob_penalty} property and owning
 pointer() method. Reconstruct session-local pointers after serialization.
 }
 \description{

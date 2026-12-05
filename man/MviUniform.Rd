@@ -12,7 +12,7 @@ mvi_uniform(min_width = 1e-06)
 \item{min_width}{Positive lower bound on interval width.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature uniform components

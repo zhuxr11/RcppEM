@@ -14,11 +14,11 @@ The default 1e-6 imposes a positive-definite covariance constraint. Zero
 requests the unconstrained covariance update and errors on singular fits.}
 }
 \value{
-A concrete Rcpp module object with a read-only min_eigenvalue
+A concrete 'Rcpp' module object with a read-only min_eigenvalue
 property and an owning pointer() handle method.
 }
 \description{
-Construct a reusable C++ Gaussian component through Rcpp Modules.
+Construct a reusable C++ Gaussian component through 'Rcpp' Modules.
 Use \code{mv_gaussian(min_eigenvalue)} or directly construct the module
 class with \code{methods::new(MvGaussian, min_eigenvalue)}.
 Each component estimates correlations among features.

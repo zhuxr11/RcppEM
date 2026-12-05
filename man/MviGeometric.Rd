@@ -13,7 +13,7 @@ mvi_geometric(prob_penalty = 0)
 on success probability. Zero retains maximum likelihood.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Counts are failures before the first success, matching R's dgeom.

@@ -18,14 +18,14 @@ Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
 the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature inverse gamma components
 }
 \section{Density and weighted updates}{
 
-Here scale b matches extraDistr's R argument beta (the reciprocal-Gamma rate).
+Here scale b matches the 'extraDistr' R argument beta (the reciprocal-Gamma rate).
 Its native C++ callable instead takes \eqn{1/b}, which the adapter supplies:
 
 \deqn{f(x;a,b)=b^a x^{-a-1}\exp(-b/x)/\Gamma(a),\quad x>0.}

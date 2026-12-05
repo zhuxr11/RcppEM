@@ -14,7 +14,7 @@ mvi_half_t(df = 4, min_scale = 1e-08)
 \item{min_scale}{Positive lower bound on scale.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature half t components

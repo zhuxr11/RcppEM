@@ -14,13 +14,13 @@ maximum likelihood. A positive value gives MAP estimation with independent
 \eqn{\mathrm{Beta}(r+1,r+1)} priors.}
 }
 \value{
-A concrete Rcpp module object with a read-only \code{prob_penalty} property.
+A concrete 'Rcpp' module object with a read-only \code{prob_penalty} property.
 Its pointer() method returns an owning C++ handle for the fitting wrappers.
 External pointers are session-local; reconstruct objects after
 serialization rather than reusing saved pointer values.
 }
 \description{
-Construct a reusable C++ binomial component through Rcpp Modules.
+Construct a reusable C++ binomial component through 'Rcpp' Modules.
 Use \code{mvi_binomial(prob_penalty)} or construct the module class directly
 with \code{methods::new(MviBinomial, prob_penalty)}. The class stores
 hyperparameters only; fitting does not modify it.
@@ -93,7 +93,7 @@ arithmetic still have finite floating-point precision. Scalar log masses
 use the C++ function \code{R::dbinom} for counts up to \eqn{2^{53}-1}.
 Larger typed integer counts use a long-double Stirling/deviance calculation,
 preserving the integer difference N - X before conversion. Its precision
-depends on the platform's long-double representation. A bit64 integer64
+depends on the platform's long-double representation. A 'bit64' integer64
 object is not interpreted as an ordinary numeric matrix.
 }
 

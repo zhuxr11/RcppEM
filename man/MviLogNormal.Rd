@@ -16,7 +16,7 @@ Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
 the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature lognormal components

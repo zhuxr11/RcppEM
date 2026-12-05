@@ -50,7 +50,7 @@
 #' using standard deviations (the square roots of variances) and log densities.
 #' This family can share one mixture with [MvGaussian] components.
 #'
-#' @return An Rcpp module object with a read-only min_eigenvalue property
+#' @return An 'Rcpp' module object with a read-only min_eigenvalue property
 #'   and an owning pointer() handle method.
 #' @param prec_penalty Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
 #'   Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in

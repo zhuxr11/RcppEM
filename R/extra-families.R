@@ -1,10 +1,10 @@
-#' Additional component families from extraDistr
+#' Additional component families from 'extraDistr'
 #'
 #' These families use the public vectorized C++ density wrappers installed by
-#' extraDistr. Likelihood calls are batched by feature. The wrappers resolve
+#' 'extraDistr'. Likelihood calls are batched by feature. The wrappers resolve
 #' registered DLL callables (and perform first-use R signature validation);
 #' they are not scalar R math-library functions. Weighted parameter updates
-#' run in RcppEM C++ without R optimizer callbacks or inner convergence loops.
+#' run in 'RcppEM' C++ without R optimizer callbacks or inner convergence loops.
 #'
 #' The equations use q for sample-weighted responsibilities and
 #' \eqn{\langle h(X)\rangle=\sum_iq_i h(x_i)/\sum_iq_i}. Empty unpenalized components
@@ -70,7 +70,7 @@ NULL
 #' The C++ template \code{RcppEM::MviBernoulli<Scalar>} accepts integer or
 #' floating-point matrices and an empty trials matrix.
 #'
-#' @return An Rcpp module object with a read-only \code{prob_penalty} property and owning
+#' @return An 'Rcpp' module object with a read-only \code{prob_penalty} property and owning
 #'   pointer() method. Reconstruct session-local pointers after serialization.
 #' @name MviBernoulli
 #' @aliases Rcpp_MviBernoulli-class
@@ -316,9 +316,9 @@ mvi_pareto <- function(max_shape = 1e6, shape_penalty = 0) {
 #' @param max_shape Upper bound on shape; must lie between 1 and 1e10.
 #' @section Density and weighted updates:
 #' \eqn{f(x;a,s)=a x^{a-1}/s^a} on \eqn{0<x\le s}.
-#' extraDistr names its scale alpha and its shape beta; RcppEM uses
+#' 'extraDistr' names its scale alpha and its shape beta; 'RcppEM' uses
 #' the explicit names scale and shape. The density at \eqn{x=s} (\code{scale}) is defined
-#' by its continuous limit, \eqn{a/s}, whereas extraDistr returns zero
+#' by its continuous limit, \eqn{a/s}, whereas 'extraDistr' returns zero
 #' at that single endpoint. This preserves normalization and permits the
 #' endpoint MLE. Maximizing over the support endpoint gives
 #' \eqn{s^{\mathrm{new}}=\max_{i:q_i>0}x_i}; then
@@ -428,7 +428,7 @@ mvi_kumaraswamy <- function(max_shape = 1e6, shape2_penalty = 0) {
 #' @param max_shape Upper bound on shape; must lie between 1 and 1e10.
 #' @param min_scale Positive lower bound on scale.
 #' @section Density and weighted updates:
-#' Here scale b matches extraDistr's R argument beta (the reciprocal-Gamma rate).
+#' Here scale b matches the 'extraDistr' R argument beta (the reciprocal-Gamma rate).
 #' Its native C++ callable instead takes \eqn{1/b}, which the adapter supplies:
 #'
 #' \deqn{f(x;a,b)=b^a x^{-a-1}\exp(-b/x)/\Gamma(a),\quad x>0.}

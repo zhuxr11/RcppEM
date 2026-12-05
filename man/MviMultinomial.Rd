@@ -13,7 +13,7 @@ mvi_multinomial(prob_penalty = 0)
 Zero gives maximum likelihood; positive \eqn{r} uses concentrations \eqn{r+1}.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature multinomial components on category-count data

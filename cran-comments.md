@@ -7,10 +7,10 @@ Remote CRAN incoming checks were disabled because they stalled in this environme
 
 ## R CMD check results
 
-- Full local check, before the module registration files were regrouped: 0 errors | 0 warnings | 1 note. The test suite passed with 902 passing expectations and one testthat-reported warning: the installed 'extraDistr' binary was built under R 4.6.2, newer than the local R 4.6.0. A detailed rerun identified the warning and passed.
+- Full local check, before the module registration files were regrouped: 0 errors | 0 warnings | 1 note. The test suite passed with 902 passing expectations and one warning reported by 'testthat': the installed 'extraDistr' binary was built under R 4.6.2, newer than the local R 4.6.0. A detailed rerun identified the warning and passed.
 - Supplementary Pandoc-enabled check, before the regrouping: 0 errors | 0 warnings | 0 notes. Installation, examples, and tests were skipped in this supplementary run.
 
-After regrouping, the Windows sources were recompiled and the package was linked, installed, and tested with the focused clustering and distribution tests. Three compiler warnings from the ClusterR header remain; the full R CMD check has not been rerun on this revision.
+After regrouping, the Windows sources were recompiled and the package was linked, installed, and tested with the focused clustering and distribution tests. Three compiler warnings from the 'ClusterR' header remain; the full R CMD check has not been rerun on this revision.
 
 ## Notes
 
@@ -18,10 +18,10 @@ The full local check reported that README.md could not be checked because Pandoc
 
 ## Downstream dependencies
 
-No locally installed packages declaring a dependency on RcppEM were found. A broader reverse-dependency check was not run.
+No locally installed packages declaring a dependency on 'RcppEM' were found. A broader reverse-dependency check was not run.
 
 ## Changes following reported checks
 
 - Quoted 'Rcpp' in the title and replaced "templated" with "template" in the description.
 - Removed the obsolete checklist link from the README and its stale build exclusion.
-- Split the Rcpp module registrations across smaller source files and removed the Windows-specific `-Wa,-mbig-obj` flag. The clean local install log does not contain that flag.
+- Split the 'Rcpp' module registrations across smaller source files and removed the Windows-specific `-Wa,-mbig-obj` flag. The clean local install log does not contain that flag.

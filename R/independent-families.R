@@ -94,7 +94,7 @@ NULL
 #' \deqn{\lambda^{\mathrm{new}}=\langle X\rangle.}
 #' The boundary value zero is allowed. The parameter key is \code{lambda}.
 #' @inheritSection RcppEM-distributions Data and initialization
-#' @return A reusable concrete Rcpp module component with a pointer() method.
+#' @return A reusable concrete 'Rcpp' module component with a pointer() method.
 #' @param rate_penalty Nonnegative Gamma prior strength \eqn{r}; zero disables the prior.
 #'   Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
 #'   the parameter specified below. See [RcppEM-penalties].

@@ -16,7 +16,7 @@ Positive \eqn{r} uses shape \eqn{r+1} and rate \eqn{r}, with mode one in
 the parameter specified below. See \link{RcppEM-penalties}.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature power components
@@ -24,9 +24,9 @@ Independent-feature power components
 \section{Density and weighted updates}{
 
 \eqn{f(x;a,s)=a x^{a-1}/s^a} on \eqn{0<x\le s}.
-extraDistr names its scale alpha and its shape beta; RcppEM uses
+'extraDistr' names its scale alpha and its shape beta; 'RcppEM' uses
 the explicit names scale and shape. The density at \eqn{x=s} (\code{scale}) is defined
-by its continuous limit, \eqn{a/s}, whereas extraDistr returns zero
+by its continuous limit, \eqn{a/s}, whereas 'extraDistr' returns zero
 at that single endpoint. This preserves normalization and permits the
 endpoint MLE. Maximizing over the support endpoint gives
 \eqn{s^{\mathrm{new}}=\max_{i:q_i>0}x_i}; then

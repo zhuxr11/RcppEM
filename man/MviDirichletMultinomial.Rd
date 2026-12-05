@@ -12,7 +12,7 @@ mvi_dirichlet_multinomial(max_conc = 1e+06)
 \item{max_conc}{Upper bound on the sum of concentrations per feature.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature Dirichlet-multinomial mixture components

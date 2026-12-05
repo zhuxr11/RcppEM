@@ -28,7 +28,7 @@ component. Default 0.01. This overrides control$initialization_smoothing
 when an explicit clustering object is supplied.}
 }
 \value{
-An ArmadilloKMeans Rcpp module object with an owning pointer() handle.
+An ArmadilloKMeans 'Rcpp' module object with an owning pointer() handle.
 The C++ Clustering base is abstract and has no R constructor.
 }
 \description{

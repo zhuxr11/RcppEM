@@ -4,7 +4,7 @@
 \alias{ClusterRKMeans}
 \alias{cluster_r_kmeans}
 \alias{Rcpp_ClusterRKMeans-class}
-\title{Select a cluster count using ClusterR k-means}
+\title{Select a cluster count using 'ClusterR' k-means}
 \usage{
 cluster_r_kmeans(
   criterion = c("BIC", "AIC"),
@@ -16,29 +16,29 @@ cluster_r_kmeans(
 \arguments{
 \item{criterion}{Either \code{"AIC"} or \code{"BIC"}.}
 
-\item{max_iterations}{Positive limit on each ClusterR k-means run.}
+\item{max_iterations}{Positive limit on each 'ClusterR' k-means run.}
 
 \item{starts}{Positive number of starting configurations per count.}
 
 \item{smoothing}{Responsibility smoothing in [0, 1).}
 }
 \value{
-A ClusterRKMeans Rcpp module object.
+A ClusterRKMeans 'Rcpp' module object.
 }
 \description{
-ClusterR's AIC or BIC criterion is evaluated for each feasible cluster count
+The 'ClusterR' package's AIC or BIC criterion is evaluated for each feasible cluster count
 from one to \code{K}; the smallest score determines the number of EM components.
 Supply one distribution object, and omit \code{initial}. A list of distinct
 components has a fixed count and cannot be used with this strategy.
 }
 \details{
 For n positive-weight observations in d clustering coordinates,
-ClusterR defines these scores as WCSS + 2\emph{d}k and WCSS + log(n)\emph{d}k,
-respectively. WCSS is within-cluster squared error. These are ClusterR's
+'ClusterR' defines these scores as WCSS + 2\emph{d}k and WCSS + log(n)\emph{d}k,
+respectively. WCSS is within-cluster squared error. These are the 'ClusterR' package's
 k-means criteria, not the AIC or BIC of the fitted mixture likelihood;
 they depend on the scale of the clustering coordinates. Clustering ignores
 the magnitudes of positive weights; the subsequent EM fit uses them.
-ClusterR requires K <= n - 2 when K > 1. Counts exceeding the number of
+'ClusterR' requires K <= n - 2 when K > 1. Counts exceeding the number of
 distinct observations cannot yield nonempty k-means groups and are skipped
 with a warning. Failed candidate counts are also reported with a warning.
 The one-cluster result is computed directly. Ties choose the smaller count.

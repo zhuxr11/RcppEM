@@ -12,7 +12,7 @@ mvi_dirichlet(max_conc = 1e+06)
 \item{max_conc}{Upper bound on the sum of concentrations per feature.}
 }
 \value{
-A reusable concrete Rcpp module component with a pointer() method.
+A reusable concrete 'Rcpp' module component with a pointer() method.
 }
 \description{
 Independent-feature Dirichlet components on simplex-valued data
@@ -49,7 +49,7 @@ Newton update without a generic root solver:
 a_c^{(t+1)}=a_c^{(t)}-\eta
 \frac{g_c^{(t)}-b^{(t)}}{d_c^{(t)}}.}
 R's \code{R::digamma} and \code{R::trigamma} evaluate the special functions;
-RcppEM does not reimplement them. If the full step exceeds the concentration
+'RcppEM' does not reimplement them. If the full step exceeds the concentration
 cap, the equality-constrained Newton correction is
 \deqn{b^{(t)}=
 \frac{A_{\max}-A^{(t)}+\sum_c g_c^{(t)}/d_c^{(t)}}

@@ -303,10 +303,10 @@ Rcpp::RObject list_element(Rcpp::RObject value, R_xlen_t index) {
 //' Dirichlet-distributed; see the mixing-proportion prior below.
 //'
 //' This implementation follows the latent-indicator formulation described in
-//' the original RcppEM
+//' the original 'RcppEM'
 //' methylation-haplotype derivation, generalized to arbitrary component
 //' distributions. CelFiE (Caggiano et al., 2021) is an example of this EM
-//' formulation in methylation-based cell-type decomposition; RcppEM does not
+//' formulation in methylation-based cell-type decomposition; 'RcppEM' does not
 //' reproduce CelFiE's reference-panel or multi-individual model.
 //'
 //' @param data An observations-by-features numeric or integer matrix. A vector
