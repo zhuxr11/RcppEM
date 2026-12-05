@@ -1,15 +1,12 @@
-// Register a group of classes in the current Rcpp module.
-#include "clusterr_clustering.h"
+// Register the positive classes in the current Rcpp module.
+#include <RcppEM/r_interface.h>
 
-void register_rcppem_classes_5() {
+void register_positive() {
     using namespace Rcpp;
-    using RcppEM::MviBinomialModule;
-    using RcppEM::MvGaussianModule;
-    using RcppEM::ArmadilloKMeansModule;
-    class_<RcppEM::MviHalfCauchyModule>("MviHalfCauchy")
+    class_<RcppEM::MviWeibullModule>("MviWeibull")
         .constructor()
-        .constructor<double>()
-        .method("pointer", &RcppEM::MviHalfCauchyModule::pointer);
+        .constructor<Rcpp::NumericVector, double, double>()
+        .method("pointer", &RcppEM::MviWeibullModule::pointer);
     class_<RcppEM::MviRayleighModule>("MviRayleigh")
         .constructor()
         .constructor<double>()
@@ -28,14 +25,12 @@ void register_rcppem_classes_5() {
         .constructor<double, double>()
         .property("shape_penalty", &RcppEM::MviParetoModule::shape_penalty)
         .method("pointer", &RcppEM::MviParetoModule::pointer);
-    class_<RcppEM::MviPowerModule>("MviPower")
+    class_<RcppEM::MviFrechetModule>("MviFrechet")
         .constructor()
-        .constructor<double>()
         .constructor<double, double>()
-        .property("shape_penalty", &RcppEM::MviPowerModule::shape_penalty)
-        .method("pointer", &RcppEM::MviPowerModule::pointer);
-    class_<RcppEM::MviGumbelModule>("MviGumbel")
+        .method("pointer", &RcppEM::MviFrechetModule::pointer);
+    class_<RcppEM::MviBetaPrimeModule>("MviBetaPrime")
         .constructor()
         .constructor<double>()
-        .method("pointer", &RcppEM::MviGumbelModule::pointer);
+        .method("pointer", &RcppEM::MviBetaPrimeModule::pointer);
 }
