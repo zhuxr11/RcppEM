@@ -46,6 +46,7 @@ RcppEM::Control read_control(Rcpp::RObject input) {
     RcppEM::require(TYPEOF(input) == VECSXP, "control must be a named list.");
     const Rcpp::List values(input);
     if (values.size() == 0) return out;
+    RcppEM::require(!Rf_isNull(Rf_getAttrib(values, R_NamesSymbol)), "control must be a named list.");
     const Rcpp::CharacterVector names = values.names();
     RcppEM::require(names.size() == values.size(), "control must be a named list.");
     for (R_xlen_t i = 0; i < values.size(); ++i) {
@@ -118,9 +119,11 @@ std::shared_ptr<const RcppEM::Clustering> read_clustering(Rcpp::RObject input) {
 RcppEM::Parameters read_parameters(Rcpp::RObject input) {
     RcppEM::require(TYPEOF(input) == VECSXP, "Each component parameter object must be a named list.");
     Rcpp::List values(input);
+    RcppEM::Parameters out;
+    if (values.size() == 0) return out;
+    RcppEM::require(!Rf_isNull(Rf_getAttrib(values, R_NamesSymbol)), "Component parameters must be named.");
     Rcpp::CharacterVector names = values.names();
     RcppEM::require(names.size() == values.size(), "Component parameters must be named.");
-    RcppEM::Parameters out;
     for (R_xlen_t i = 0; i < values.size(); ++i) {
         RcppEM::require(STRING_ELT(names, i) != NA_STRING, "Parameter names cannot be missing.");
         const std::string name = Rcpp::as<std::string>(names[i]);
@@ -573,6 +576,7 @@ Rcpp::List fit_em_vec(Rcpp::List data, Rcpp::List distributions, Rcpp::RObject K
 // [[Rcpp::export(.fixed_component)]]
 Rcpp::RObject fixed_component_cpp(Rcpp::RObject distribution, Rcpp::List values) {
     RcppEM::Parameters held = read_parameters(values);
+    RcppEM::require(values.size() > 0, "At least one fixed parameter is required.");
     Rcpp::CharacterVector names = values.names();
     for (R_xlen_t i = 0; i < values.size(); ++i) {
         SEXP value = values[i];
