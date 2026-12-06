@@ -17,8 +17,8 @@ coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.cod
 <!-- badges: end -->
 
 **Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-06 08:57:58<br /> **Compiled**: 2026-12-06
-08:58:21
+**Modified**: 2026-12-06 09:07:40<br /> **Compiled**: 2026-12-06
+09:08:37
 
 ‘RcppEM’ estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with ‘Rcpp’ and
@@ -37,8 +37,8 @@ It provides:
   half-Cauchy, Rayleigh, Wald, Pareto, power, Gumbel, Kumaraswamy,
   inverse-gamma, inverse-chi-squared, Frechet and beta-prime components.
 - Reusable R component objects with per-component hyperparameters.
-- A single-model function, fit_em(), and a C++ loop over independent
-  models, fit_em_vec().
+- A single-model function, `fit_em()`, and a C++ loop over independent
+  models, `fit_em_vec()`.
 - Optional clustering initialization, double sample weights, and four
   C++ hooks that modify designated arguments in place.
 - Public templated C++ interfaces and virtual component methods for
@@ -64,7 +64,7 @@ lockfile records runtime dependencies under the project’s explicit
 snapshot policy. Development and suggested packages are installed
 separately and are not version-pinned by this lockfile. Older R versions
 may need compatible releases of development tools. ‘testthat’ is a
-suggested dependency with minimum version 3.0.0. Use renv::status() to
+suggested dependency with minimum version 3.0.0. Use `renv::status()` to
 check the dependencies tracked by the lockfile.
 
 ## Component families
@@ -73,41 +73,41 @@ Each scalar family assumes independent features within a component. Data
 matrices use observation rows and feature columns. A numeric or integer
 vector is treated as multiple observations of one feature (a one-column
 matrix). Automatic shape conversions emit an R message with the
-resulting dimensions; use suppressMessages() around a fit to silence
+resulting dimensions; use `suppressMessages()` around a fit to silence
 these messages.
 
 | Class | R constructor | Estimated parameters | Update |
 |----|----|----|----|
-| MviBinomial | mvi_binomial() | probability | Closed form; explicit N required |
-| MvGaussian / MviGaussian | mv_gaussian() / mvi_gaussian() | mean, full / diagonal covariance | Closed form with eigenvalue constraint |
-| MviPoisson | mvi_poisson() | lambda | Closed form |
-| MviExponential | mvi_exponential() | scale | Closed form |
-| MviGeometric | mvi_geometric() | mean | Closed form, fixed size=1 |
-| MviNegativeBinomial | mvi_negative_binomial() | mean, size | Closed mean; one size step unless fixed |
-| MviLogNormal | mvi_lognormal() | meanlog, varlog | Closed form |
-| MviUniform | mvi_uniform() | lower, upper | Weighted-support extrema |
-| MviBeta | mvi_beta() | shape1, shape2 | One joint Newton step |
-| MviGamma | mvi_gamma() | shape, scale | Closed scale; one shape step unless fixed |
-| MviChiSquared | mvi_chisquared() | df | One Newton step |
-| MviWeibull | mvi_weibull() | shape, scale | Closed scale; one shape step unless fixed |
-| MviStudentT / MviCauchy | mvi_student_t() / mvi_cauchy() | location, scale | Augmented EM; fixed df |
-| MviLogistic | mvi_logistic() | location, scale | Sequential Newton steps |
-| MviDirichlet | mvi_dirichlet() | concentration | One joint Newton step; cube data |
-| MviMultinomial | mvi_multinomial() | probability | Closed form; optional Dirichlet prior; cube data |
-| MviBetaBinomial | mvi_beta_binomial() | shape1, shape2 | Sequential Newton steps; explicit N required |
-| MviDirichletMultinomial | mvi_dirichlet_multinomial() | concentration | Sequential coordinate steps; cube data |
-| MviLaplace | mvi_laplace() | location, scale | Weighted median and closed scale |
-| MviHalfNormal | mvi_half_normal() | scale | Closed form; zero location |
-| MviHalfT / MviHalfCauchy | mvi_half_t() / mvi_half_cauchy() | scale | Augmented EM; fixed df and zero location |
-| MviRayleigh | mvi_rayleigh() | scale | Closed form |
-| MviWald | mvi_wald() | mean, shape | Closed form with bounds |
-| MviPareto / MviPower | mvi_pareto() / mvi_power() | shape, scale | Weighted-support endpoint and closed shape |
-| MviGumbel | mvi_gumbel() | location, scale | Closed location; one scale step |
-| MviKumaraswamy | mvi_kumaraswamy() | shape1, shape2 | One shape1 step; closed shape2 |
-| MviInverseGamma | mvi_inverse_gamma() | shape, scale | Closed scale; one shape step |
-| MviInverseChiSquared | mvi_inverse_chisquared() | df | One Newton step; unscaled |
-| MviFrechet | mvi_frechet() | shape, scale | Closed scale; one shape step; zero location |
-| MviBetaPrime | mvi_beta_prime() | shape1, shape2 | One joint Newton step; unit scale |
+| `MviBinomial` | `mvi_binomial()` | probability | Closed form; explicit `N` required |
+| `MvGaussian` / `MviGaussian` | `mv_gaussian()` / `mvi_gaussian()` | mean, full / diagonal covariance | Closed form with eigenvalue constraint |
+| `MviPoisson` | `mvi_poisson()` | lambda | Closed form |
+| `MviExponential` | `mvi_exponential()` | scale | Closed form |
+| `MviGeometric` | `mvi_geometric()` | mean | Closed form, fixed `size = 1` |
+| `MviNegativeBinomial` | `mvi_negative_binomial()` | mean, size | Closed mean; one size step unless fixed |
+| `MviLogNormal` | `mvi_lognormal()` | meanlog, varlog | Closed form |
+| `MviUniform` | `mvi_uniform()` | lower, upper | Weighted-support extrema |
+| `MviBeta` | `mvi_beta()` | shape1, shape2 | One joint Newton step |
+| `MviGamma` | `mvi_gamma()` | shape, scale | Closed scale; one shape step unless fixed |
+| `MviChiSquared` | `mvi_chisquared()` | df | One Newton step |
+| `MviWeibull` | `mvi_weibull()` | shape, scale | Closed scale; one shape step unless fixed |
+| `MviStudentT` / `MviCauchy` | `mvi_student_t()` / `mvi_cauchy()` | location, scale | Augmented EM; fixed df |
+| `MviLogistic` | `mvi_logistic()` | location, scale | Sequential Newton steps |
+| `MviDirichlet` | `mvi_dirichlet()` | concentration | One joint Newton step; cube data |
+| `MviMultinomial` | `mvi_multinomial()` | probability | Closed form; optional Dirichlet prior; cube data |
+| `MviBetaBinomial` | `mvi_beta_binomial()` | shape1, shape2 | Sequential Newton steps; explicit `N` required |
+| `MviDirichletMultinomial` | `mvi_dirichlet_multinomial()` | concentration | Sequential coordinate steps; cube data |
+| `MviLaplace` | `mvi_laplace()` | location, scale | Weighted median and closed scale |
+| `MviHalfNormal` | `mvi_half_normal()` | scale | Closed form; zero location |
+| `MviHalfT` / `MviHalfCauchy` | `mvi_half_t()` / `mvi_half_cauchy()` | scale | Augmented EM; fixed df and zero location |
+| `MviRayleigh` | `mvi_rayleigh()` | scale | Closed form |
+| `MviWald` | `mvi_wald()` | mean, shape | Closed form with bounds |
+| `MviPareto` / `MviPower` | `mvi_pareto()` / `mvi_power()` | shape, scale | Weighted-support endpoint and closed shape |
+| `MviGumbel` | `mvi_gumbel()` | location, scale | Closed location; one scale step |
+| `MviKumaraswamy` | `mvi_kumaraswamy()` | shape1, shape2 | One shape1 step; closed shape2 |
+| `MviInverseGamma` | `mvi_inverse_gamma()` | shape, scale | Closed scale; one shape step |
+| `MviInverseChiSquared` | `mvi_inverse_chisquared()` | df | One Newton step; unscaled |
+| `MviFrechet` | `mvi_frechet()` | shape, scale | Closed scale; one shape step; zero location |
+| `MviBetaPrime` | `mvi_beta_prime()` | shape1, shape2 | One joint Newton step; unit scale |
 
 Parameter updates use direct formulas, weighted-support extrema,
 augmented EM, or safeguarded Newton steps. Sequential blocks use newly
@@ -115,7 +115,7 @@ updated values; beta and Dirichlet concentrations are updated jointly.
 There is no inner parameter-convergence loop. ‘RcppEM’ is licensed under
 GPL-3; the license text is installed with the package. Scale floors and
 shape/concentration caps are fixed model constraints, and their values
-matter. See the RcppEM-distributions help topic and individual class
+matter. See the `RcppEM-distributions` help topic and individual class
 help for PDFs, score derivations, update equations, constraints and the
 audit of unimplemented R math-library families. Mathematical notation is
 kept in R help so this README remains readable without equation
@@ -130,22 +130,22 @@ parameter updates in C++. Runtime and build dependencies include
 
 | Families | Constructors | Updates |
 |----|----|----|
-| Bernoulli | mvi_bernoulli() | Weighted probability with optional beta prior |
-| Laplace | mvi_laplace() | Weighted median and absolute deviation |
-| Half-normal / Rayleigh | mvi_half_normal() / mvi_rayleigh() | Closed scale updates |
-| Half-t / half-Cauchy | mvi_half_t() / mvi_half_cauchy() | One augmented scale step; fixed df |
-| Wald (inverse Gaussian) | mvi_wald() | Closed mean and shape updates |
-| Pareto / power | mvi_pareto() / mvi_power() | Support endpoint and shape updates |
-| Gumbel | mvi_gumbel() | Profile scale Newton step and location update |
-| Kumaraswamy | mvi_kumaraswamy() | Sequential shape updates |
-| Inverse-gamma / inverse chi-squared | mvi_inverse_gamma() / mvi_inverse_chisquared() | Shape or df Newton step |
-| Frechet | mvi_frechet() | Shape Newton step and scale update; location=0 |
-| Beta prime | mvi_beta_prime() | Joint shape Newton step; scale=1 |
+| Bernoulli | `mvi_bernoulli()` | Weighted probability with optional beta prior |
+| Laplace | `mvi_laplace()` | Weighted median and absolute deviation |
+| Half-normal / Rayleigh | `mvi_half_normal()` / `mvi_rayleigh()` | Closed scale updates |
+| Half-t / half-Cauchy | `mvi_half_t()` / `mvi_half_cauchy()` | One augmented scale step; fixed df |
+| Wald (inverse Gaussian) | `mvi_wald()` | Closed mean and shape updates |
+| Pareto / power | `mvi_pareto()` / `mvi_power()` | Support endpoint and shape updates |
+| Gumbel | `mvi_gumbel()` | Profile scale Newton step and location update |
+| Kumaraswamy | `mvi_kumaraswamy()` | Sequential shape updates |
+| Inverse-gamma / inverse chi-squared | `mvi_inverse_gamma()` / `mvi_inverse_chisquared()` | Shape or df Newton step |
+| Frechet | `mvi_frechet()` | Shape Newton step and scale update; `location = 0` |
+| Beta prime | `mvi_beta_prime()` | Joint shape Newton step; `scale = 1` |
 
 These components support sample weights, mixed continuous families,
-fit_em_vec(), and fixed() for whole parameter blocks. Half-family
+`fit_em_vec()`, and `fixed()` for whole parameter blocks. Half-family
 locations are zero; inverse chi-squared uses the unscaled inverse law.
-See help(“RcppEM-extraDistr”) for definitions, restrictions and
+See `help("RcppEM-extraDistr")` for definitions, restrictions and
 derivations.
 
 ## ‘Rcpp’ module registration
@@ -176,11 +176,11 @@ library(RcppEM)
 
 The following examples use Bernoulli and binomial components; see the
 component family tables above for the other available distributions.
-Rows are observations; columns are features. For binomial components, N
-can be a scalar shared by all cells, a vector with one count per feature
-shared across observations, or a matrix of the same size as X. Binomial
-components require N explicitly. For binary data, use mvi_bernoulli()
-without N:
+Rows are observations; columns are features. For binomial components,
+`N` can be a scalar shared by all cells, a vector with one count per
+feature shared across observations, or a matrix of the same size as `X`.
+Binomial components require `N` explicitly. For binary data, use
+`mvi_bernoulli()` without `N`:
 
 ``` r
 binary_fit <- fit_em(c(0, 1, 1, 0), mvi_bernoulli(prob_penalty = 0.5))
@@ -317,7 +317,7 @@ rejected because their probability measures differ.
 ### Independent models from lists
 
 The outer list represents independent models. Each entry in
-distributions can itself be a component list for one model.
+`distributions` can itself be a component list for one model.
 
 ``` r
 binary <- c(0, 0, 1, 1)
@@ -346,7 +346,7 @@ lapply(fits, function(model) setNames(drop(model$alpha), model$component_names))
 ```
 
 Iteration over models occurs serially in C++. Output preserves input
-order and names. NULL weights mean all ones for that model. Errors
+order and names. `NULL` weights mean all ones for that model. Errors
 identify the failing model index.
 
 ### Simplex and category-count arrays
@@ -407,7 +407,7 @@ cat(paste(names(array_fits),
 
 Coordinates of each Dirichlet feature must be positive and sum to one.
 Multinomial totals are inferred separately for each observation and
-feature; do not supply N. Each feature’s coordinates are dependent by
+feature; do not supply `N`. Each feature’s coordinates are dependent by
 construction.
 
 Full-covariance Gaussian is implemented. Joint lognormal and Student t
@@ -477,7 +477,7 @@ Blind binomial initialization draws valid feature probabilities. Blind
 Gaussian initialization selects positive-weight observations as means
 and uses global weighted full covariance or feature variances, as
 appropriate. A positive variance bound handles degenerate covariance
-estimates. The result records blind_fallback when this path is used.
+estimates. The result records `blind_fallback` when this path is used.
 
 ``` r
 initial <- list(
@@ -498,31 +498,32 @@ fit$objective_decreases
 ```
 
 Supplying initial values bypasses clustering. Controls include
-max_iterations, tolerance, initialization, clustering_iterations,
-initialization_smoothing, and seed. Center selection and explicit random
-initialization use a local seed. Armadillo may use R’s RNG for emergency
-empty-center recovery; set.seed() controls those additional draws.
+`max_iterations`, `tolerance`, `initialization`,
+`clustering_iterations`, `initialization_smoothing`, and `seed`. Center
+selection and explicit random initialization use a local seed. Armadillo
+may use R’s RNG for emergency empty-center recovery; `set.seed()`
+controls those additional draws.
 
 Responsibilities in the result are posterior probabilities evaluated at
-the returned parameters. The separate m_step_responsibilities field
+the returned parameters. The separate `m_step_responsibilities` field
 records the last E-step after the adjustment hook. Convergence is an
 objective-change criterion, not a guarantee of a global maximum.
 Arbitrary hooks can violate ordinary EM monotonicity.
 
 ## C++ extension
 
-The public header is inst/include/RcppEM.h. Downstream packages use
-LinkingTo: RcppEM, Rcpp, RcppArmadillo and include RcppEM.h. The
-original inst/RcppEM.h location is also provided as a compatibility
+The public header is `inst/include/RcppEM.h`. Downstream packages use
+`LinkingTo: RcppEM, Rcpp, RcppArmadillo` and include `RcppEM.h`. The
+original `inst/RcppEM.h` location is also provided as a compatibility
 forwarding header. Downstream packages also need these settings in
-src/Makevars (and src/Makevars.win on Windows):
+`src/Makevars` (and `src/Makevars.win` on Windows):
 
 ``` make
 CXX_STD = CXX17
 PKG_LIBS = $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
 ```
 
-The sourceCpp example below obtains its compiler and library settings
+The `sourceCpp` example below obtains its compiler and library settings
 through the ‘RcppArmadillo’ dependency annotation.
 
 The typed core supports `arma::Mat<T>` and `arma::Cube<T>`. Observations
@@ -535,15 +536,15 @@ three-dimensional arrays, converting them to matching double Armadillo
 types.
 
 Component objects carry configuration. The EM engine stores each
-component’s fitted parameters separately. The abstract Component base
+component’s fitted parameters separately. The abstract `Component` base
 has pure virtual operations, and concrete methods remain overridable.
 
 Distribution classes follow a permanent naming convention: `Mvi<Family>`
 for conditionally independent features, and `Mv<Family>` for a joint
-multivariate family permitting feature dependence. MviGaussian derives
-from MvGaussian in C++. The virtual initialize_parameters() receives
+multivariate family permitting feature dependence. `MviGaussian` derives
+from `MvGaussian` in C++. The virtual `initialize_parameters()` receives
 data, sample weights, and the clustering result. Its failure branch
-calls blind_initialize_parameters(), which also receives the full data
+calls `blind_initialize_parameters()`, which also receives the full data
 and weights.
 
 Custom hooks extend `RcppEM::Hooks<Array>` and can be passed to either
@@ -619,9 +620,9 @@ extension_checks()
 
 It demonstrates an inherited Gaussian class, in-place hooks, exact
 integer storage, cube-valued observations, and calls to both generated
-C++ interfaces. New R-exposed components can provide an owning pointer()
-method through component_handle(); no built-in family registry needs
-modification.
+C++ interfaces. New R-exposed components can provide an owning
+`pointer()` method through `component_handle()`; no built-in family
+registry needs modification.
 
 ## Conjugate-prior penalties
 
@@ -650,7 +651,7 @@ has units, so consider the data’s scale when choosing a strength.
 |----|----|----|
 | `rate_penalty` | Poisson | `lambda` |
 | `rate_penalty` | Exponential, Gamma, Laplace | Inverse scale |
-| `prec_penalty` | MviGaussian, lognormal | Inverse feature variance / log variance |
+| `prec_penalty` | `MviGaussian`, lognormal | Inverse feature variance / log variance |
 | `prec_penalty` | Half-normal, Rayleigh | Inverse squared scale |
 | `shape_penalty` | Wald, Pareto, Power | Shape |
 | `scale_penalty` | Inverse-gamma | Scale |
@@ -1020,7 +1021,7 @@ source("tools/check-extensions.R")
 ```
 
 The family-specific help pages derive the densities and weighted
-parameter updates. Run tools/check-package.R for the complete package
+parameter updates. Run `tools/check-package.R` for the complete package
 check.
 
 Edit `README.Rmd` and regenerate `README.md` from the project root:
