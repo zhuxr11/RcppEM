@@ -140,19 +140,21 @@ The 'extraDistr' C++ interface supplies vectorized density functions. 'RcppEM'
 batches these calls by feature and implements the weighted parameter updates
 in C++. Runtime and build dependencies include 'extraDistr' 1.10.0.5 or newer.
 
-| Families | Constructors | Updates |
-|---|---|---|
-| Bernoulli | `mvi_bernoulli()` | Weighted probability with optional beta prior |
-| Laplace | `mvi_laplace()` | Weighted median and absolute deviation |
-| Half-normal / Rayleigh | `mvi_half_normal()` / `mvi_rayleigh()` | Closed scale updates |
-| Half-t / half-Cauchy | `mvi_half_t()` / `mvi_half_cauchy()` | One augmented scale step; fixed df |
-| Wald (inverse Gaussian) | `mvi_wald()` | Closed mean and shape updates |
-| Pareto / power | `mvi_pareto()` / `mvi_power()` | Support endpoint and shape updates |
-| Gumbel | `mvi_gumbel()` | Profile scale Newton step and location update |
-| Kumaraswamy | `mvi_kumaraswamy()` | Sequential shape updates |
-| Inverse-gamma / inverse chi-squared | `mvi_inverse_gamma()` / `mvi_inverse_chisquared()` | Shape or df Newton step |
-| Frechet | `mvi_frechet()` | Shape Newton step and scale update; `location = 0` |
-| Beta prime | `mvi_beta_prime()` | Joint shape Newton step; `scale = 1` |
+| Class | R constructor | Estimated parameters | Update |
+|---|---|---|---|
+| `MviBernoulli` | `mvi_bernoulli()` | probability | Closed form; optional beta prior |
+| `MviLaplace` | `mvi_laplace()` | location, scale | Weighted median and closed scale |
+| `MviHalfNormal` | `mvi_half_normal()` | scale | Closed form; zero location |
+| `MviHalfT` / `MviHalfCauchy` | `mvi_half_t()` / `mvi_half_cauchy()` | scale | Augmented EM; fixed df and zero location |
+| `MviRayleigh` | `mvi_rayleigh()` | scale | Closed form |
+| `MviWald` | `mvi_wald()` | mean, shape | Closed form with bounds |
+| `MviPareto` / `MviPower` | `mvi_pareto()` / `mvi_power()` | shape, scale | Weighted-support endpoint and closed shape |
+| `MviGumbel` | `mvi_gumbel()` | location, scale | Closed location; one scale step |
+| `MviKumaraswamy` | `mvi_kumaraswamy()` | shape1, shape2 | One shape1 step; closed shape2 |
+| `MviInverseGamma` | `mvi_inverse_gamma()` | shape, scale | Closed scale; one shape step |
+| `MviInverseChiSquared` | `mvi_inverse_chisquared()` | df | One Newton step; unscaled |
+| `MviFrechet` | `mvi_frechet()` | shape, scale | Closed scale; one shape step; zero location |
+| `MviBetaPrime` | `mvi_beta_prime()` | shape1, shape2 | One joint Newton step; unit scale |
 
 These components support sample weights, mixed continuous families,
 `fit_em_vec()`, and `fixed()` for whole parameter blocks. Half-family locations
