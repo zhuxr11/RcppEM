@@ -34,7 +34,7 @@ readme_description <- read.dcf("DESCRIPTION")
 [![Codecov test coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.codecov.io/gh/zhuxr11/RcppEM)
 <!-- badges: end -->
 
-**Package**: 'RcppEM' `r readme_description[1, "Version"]`<br />
+**Package**: *RcppEM* `r readme_description[1, "Version"]`<br />
 **Author**: Xiurui Zhu<br />
 **Modified**: `r file.info("README.Rmd")$mtime`<br />
 **Compiled**: `r Sys.time()`

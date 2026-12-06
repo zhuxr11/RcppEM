@@ -16,9 +16,9 @@ stats](https://cranlogs.r-pkg.org/badges/grand-total/RcppEM)](https://CRAN.R-pro
 coverage](https://codecov.io/gh/zhuxr11/RcppEM/graph/badge.svg)](https://app.codecov.io/gh/zhuxr11/RcppEM)
 <!-- badges: end -->
 
-**Package**: ‘RcppEM’ 0.1.0<br /> **Author**: Xiurui Zhu<br />
-**Modified**: 2026-12-06 01:02:07<br /> **Compiled**: 2026-12-06
-01:02:32
+**Package**: *RcppEM* 0.1.0<br /> **Author**: Xiurui Zhu<br />
+**Modified**: 2026-12-06 08:57:58<br /> **Compiled**: 2026-12-06
+08:58:21
 
 ‘RcppEM’ estimates finite mixture models with weighted
 expectation-maximization, implemented in C++ with ‘Rcpp’ and
